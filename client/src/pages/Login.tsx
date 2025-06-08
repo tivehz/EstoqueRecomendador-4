@@ -85,14 +85,14 @@ export default function Login({ onLogin }: LoginProps) {
                   className="flex-1"
                   onClick={() => handleDemoLogin("solicitante")}
                 >
-                  Login Demo
+                  Login Solicitante
                 </Button>
                 <Button
                   variant="outline"
                   className="flex-1"
                   onClick={() => handleDemoLogin("gestor")}
                 >
-                  Trocar Empresa
+                  Login Gestor
                 </Button>
               </div>
 
@@ -133,16 +133,11 @@ export default function Login({ onLogin }: LoginProps) {
               </form>
 
               <div className="mt-6 text-sm text-gray-600">
-                <p className="font-medium mb-2">Usuários de demonstração por base de dados:</p>
+                <p className="font-medium mb-2">Credenciais de acesso:</p>
                 <div className="space-y-1 text-xs">
-                  <p><strong>EMPRESA1:</strong> solicitante / senha123</p>
-                  <p><strong>EMPRESA2:</strong> solicitante_brasaen / senha123</p>
-                  <p><strong>EMPRESA3:</strong> solicitante_tech / senha123</p>
-                  <p><strong>EMPRESA4:</strong> solicitante_eco / senha123</p>
+                  <p><strong>Solicitante:</strong> solicitante / senha123</p>
+                  <p><strong>Gestor:</strong> gestor / senha123</p>
                 </div>
-                <p className="text-blue-600 mt-2 cursor-pointer hover:underline">
-                  Opções de verificação
-                </p>
               </div>
             </CardContent>
           </Card>
