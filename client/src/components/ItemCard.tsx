@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Edit, CheckCircle } from "lucide-react";
+import { Link } from "wouter";
 import type { Item } from "@shared/schema";
 
 interface ItemCardProps {
@@ -121,13 +122,16 @@ export default function ItemCard({ item, onSelect, selected }: ItemCardProps) {
           >
             Ver Detalhes
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="text-gray-600 hover:bg-gray-50"
-          >
-            <Edit className="h-4 w-4" />
-          </Button>
+          <Link href={`/edit-item/${item.id}`}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-gray-600 hover:bg-gray-50"
+              title="Editar Item"
+            >
+              <Edit className="h-4 w-4" />
+            </Button>
+          </Link>
         </div>
       </CardContent>
     </Card>
