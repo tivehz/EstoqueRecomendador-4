@@ -13,8 +13,10 @@ import {
   ArrowRight 
 } from "lucide-react";
 import { useRecommendations } from "@/hooks/useRecommendations";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Dashboard() {
+  const { user } = useAuth();
   const { data: stats } = useQuery({
     queryKey: ["/api/stats"],
   });
@@ -27,16 +29,25 @@ export default function Dashboard() {
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Painel de Controle</h1>
-          <p className="text-gray-600">Gerencie itens e recomendações de estoque</p>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Painel de Controle - {user?.role === "gestor" ? "Gestor" : "Solicitante"}
+          </h1>
+          <p className="text-gray-600">
+            {user?.role === "gestor" 
+              ? "Aprove recomendações e monitore o sistema de estoque"
+              : "Crie recomendações e gerencie itens de estoque"
+            }
+          </p>
         </div>
         <div className="flex space-x-3">
-          <Link href="/create-recommendation">
-            <Button className="bg-stock-blue hover:bg-stock-blue-dark">
-              <Plus className="mr-2 h-4 w-4" />
-              Nova Recomendação
-            </Button>
-          </Link>
+          {user?.role === "solicitante" && (
+            <Link href="/create-recommendation">
+              <Button className="bg-stock-blue hover:bg-stock-blue-dark">
+                <Plus className="mr-2 h-4 w-4" />
+                Nova Recomendação
+              </Button>
+            </Link>
+          )}
           <Link href="/create-item">
             <Button variant="outline" className="text-stock-blue border-stock-blue hover:bg-stock-blue-light">
               <Package className="mr-2 h-4 w-4" />
