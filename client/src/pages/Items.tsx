@@ -15,6 +15,7 @@ export default function Items() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
+  const [selectedItem, setSelectedItem] = useState<Item | null>(null);
 
   const filteredItems = items.filter(item => {
     const matchesSearch = item.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -122,7 +123,11 @@ export default function Items() {
       {filteredItems.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredItems.map((item) => (
-            <ItemCard key={item.id} item={item} />
+            <ItemCard 
+              key={item.id} 
+              item={item} 
+              onViewDetails={setSelectedItem}
+            />
           ))}
         </div>
       ) : (
@@ -173,6 +178,14 @@ export default function Items() {
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {/* Item Details Modal */}
+      {selectedItem && (
+        <ItemDetailsModal
+          item={selectedItem}
+          onClose={() => setSelectedItem(null)}
+        />
       )}
     </div>
   );
