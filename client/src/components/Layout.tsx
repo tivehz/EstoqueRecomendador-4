@@ -66,10 +66,15 @@ export default function Layout({ children }: LayoutProps) {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={logout}
+                  onClick={() => {
+                    logout();
+                    window.location.reload();
+                  }}
                   className="text-white/80 hover:text-white hover:bg-white/10"
+                  title="Sair"
                 >
-                  <LogOut size={16} />
+                  <LogOut size={16} className="mr-1" />
+                  Sair
                 </Button>
               </div>
             </div>
