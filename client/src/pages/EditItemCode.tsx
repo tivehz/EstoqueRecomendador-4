@@ -26,12 +26,8 @@ export default function EditItemCode({ itemId }: EditItemCodeProps) {
   const { toast } = useToast();
   const id = itemId ? parseInt(itemId) : 0;
   
-  console.log("EditItemCode - itemId:", itemId, "parsed id:", id);
-  
-  const { data: item, isLoading, error } = useItem(id);
+  const { data: item, isLoading } = useItem(id);
   const updateMutation = useUpdateItem(id);
-  
-  console.log("EditItemCode - item:", item, "isLoading:", isLoading, "error:", error);
 
   const form = useForm<EditCodeFormData>({
     resolver: zodResolver(editCodeSchema),

@@ -42,8 +42,12 @@ function Router() {
         <Route path="/recommendations" component={Recommendations} />
         <Route path="/create-item" component={CreateItem} />
         <Route path="/create-recommendation" component={CreateRecommendation} />
-        <Route path="/edit-item/:itemId" component={(params: any) => <EditItem itemId={params.itemId} />} />
-        <Route path="/edit-item-code/:itemId" component={(params: any) => <EditItemCode itemId={params.itemId} />} />
+        <Route path="/edit-item/:itemId">
+          {(params) => <EditItem itemId={params.itemId} />}
+        </Route>
+        <Route path="/edit-item-code/:itemId">
+          {(params) => <EditItemCode itemId={params.itemId} />}
+        </Route>
         <Route component={NotFound} />
       </Switch>
     </Layout>
