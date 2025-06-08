@@ -6,17 +6,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
 import { Plus, Search, Eye, FileDown, Edit, Clock, CheckCircle, XCircle, FileText } from "lucide-react";
-import { useRecommendations } from "@/hooks/useRecommendations";
+import { useRecommendations, useApproveRecommendation, useRejectRecommendation } from "@/hooks/useRecommendations";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 import RecommendationModal from "@/components/RecommendationModal";
 import PDFViewer from "@/components/PDFViewer";
 
 export default function Recommendations() {
   const { data: recommendations = [], isLoading } = useRecommendations();
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [selectedRecommendation, setSelectedRecommendation] = useState<number | null>(null);
   const [pdfViewerRecommendation, setPdfViewerRecommendation] = useState<number | null>(null);
+
+  const approveMutation = useApproveRecommendation();
+  const rejectMutation = useRejectRecommendation();
 
   const filteredRecommendations = recommendations.filter(rec => {
     const matchesSearch = rec.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -68,6 +75,44 @@ export default function Recommendations() {
       }
     } catch (error) {
       console.error("Error downloading PDF:", error);
+    }
+  };
+
+  const handleApprove = async (id: number) => {
+    try {
+      await approveMutation.mutateAsync({ 
+        id, 
+        approverId: user?.username || "gestor" 
+      });
+      toast({
+        title: "Recomendação aprovada!",
+        description: "A recomendação foi aprovada com sucesso.",
+      });
+    } catch (error) {
+      toast({
+        title: "Erro ao aprovar",
+        description: "Ocorreu um erro ao aprovar a recomendação.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleReject = async (id: number) => {
+    try {
+      await rejectMutation.mutateAsync({ 
+        id, 
+        approverId: user?.username || "gestor" 
+      });
+      toast({
+        title: "Recomendação rejeitada!",
+        description: "A recomendação foi rejeitada.",
+      });
+    } catch (error) {
+      toast({
+        title: "Erro ao rejeitar",
+        description: "Ocorreu um erro ao rejeitar a recomendação.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -217,6 +262,33 @@ export default function Recommendations() {
                         >
                           <FileDown className="h-4 w-4 text-green-600" />
                         </Button>
+                        
+                        {/* Botões de aprovação para gestores */}
+                        {user?.role === "gestor" && recommendation.status === "pending" && (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleApprove(recommendation.id)}
+                              title="Aprovar"
+                              className="hover:bg-green-100"
+                              disabled={approveMutation.isPending}
+                            >
+                              <CheckCircle className="h-4 w-4 text-green-600" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleReject(recommendation.id)}
+                              title="Rejeitar"
+                              className="hover:bg-red-100"
+                              disabled={rejectMutation.isPending}
+                            >
+                              <XCircle className="h-4 w-4 text-red-600" />
+                            </Button>
+                          </>
+                        )}
+                        
                         <Button
                           variant="ghost"
                           size="sm"
