@@ -296,9 +296,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           recItem.item.criticality || 'Média'                  // OBS
         ];
 
+
+
         itemData.forEach((data, i) => {
           doc.rect(x, y, itemWidths[i], 25).stroke();
-          doc.fontSize(7).font('Helvetica').text(data, x + 2, y + 2);
+          
+          // Special handling for ERP code column (index 7)
+          if (i === 7) {
+            const erpText = recItem.item.erpCode || 'Pendente';
+            doc.fontSize(7).font('Helvetica').text(erpText, x + 2, y + 2);
+          } else {
+            doc.fontSize(7).font('Helvetica').text(data, x + 2, y + 2);
+          }
+          
           x += itemWidths[i];
         });
       });
