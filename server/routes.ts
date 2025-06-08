@@ -6,6 +6,55 @@ import { z } from "zod";
 import PDFDocument from "pdfkit";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize demo users on startup
+  await storage.initializeDemoUsers();
+
+  // Authentication routes
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password are required" });
+      }
+
+      const user = await storage.authenticateUser(username, password);
+      
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // In production, use proper session management
+      res.json({
+        user: {
+          id: user.id,
+          username: user.username,
+          name: user.name,
+          role: user.role
+        },
+        token: `user_${user.id}` // Simple token for demo
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Authentication failed" });
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    res.json({ message: "Logged out successfully" });
+  });
+
+  app.get("/api/auth/user", (req, res) => {
+    // Simple demo auth check - in production use proper session validation
+    const authHeader = req.headers.authorization;
+    if (!authHeader) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    
+    // Extract user ID from token (demo implementation)
+    const userId = authHeader.replace('Bearer user_', '');
+    res.json({ id: userId, authenticated: true });
+  });
+
   // Items routes
   app.get("/api/items", async (req, res) => {
     try {
