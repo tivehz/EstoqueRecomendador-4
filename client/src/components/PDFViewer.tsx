@@ -11,31 +11,22 @@ interface PDFViewerProps {
 
 export default function PDFViewer({ recommendationId, onClose }: PDFViewerProps) {
   const [pdfUrl, setPdfUrl] = useState<string>("");
+  const [showFallback, setShowFallback] = useState(false);
   const { data: recommendation } = useRecommendation(recommendationId);
 
   useEffect(() => {
     const loadPDF = async () => {
       try {
-        const response = await fetch(`/api/recommendations/${recommendationId}/pdf`);
-        if (!response.ok) {
-          throw new Error('Failed to load PDF');
-        }
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        setPdfUrl(url);
+        // Use direct URL instead of blob to avoid CORS issues
+        const directUrl = `/api/recommendations/${recommendationId}/pdf?t=${Date.now()}`;
+        setPdfUrl(directUrl);
       } catch (error) {
         console.error('Error loading PDF:', error);
+        setShowFallback(true);
       }
     };
 
     loadPDF();
-
-    // Cleanup function to revoke the object URL
-    return () => {
-      if (pdfUrl) {
-        URL.revokeObjectURL(pdfUrl);
-      }
-    };
   }, [recommendationId]);
 
   const handleDownload = async () => {
@@ -110,20 +101,13 @@ export default function PDFViewer({ recommendationId, onClose }: PDFViewerProps)
         {/* PDF Viewer */}
         <div className="w-full h-[70vh] border border-gray-300">
           {pdfUrl ? (
-            <object
-              data={pdfUrl}
+            <embed
+              src={pdfUrl}
               type="application/pdf"
               width="100%"
               height="100%"
-            >
-              <div className="flex flex-col items-center justify-center h-full space-y-4">
-                <p className="text-gray-600">Seu navegador não suporta visualização inline de PDF.</p>
-                <Button onClick={handleDownload}>
-                  <Download className="mr-2 h-4 w-4" />
-                  Baixar PDF
-                </Button>
-              </div>
-            </object>
+              style={{ border: 'none' }}
+            />
           ) : (
             <div className="flex items-center justify-center h-full">
               <p className="text-gray-600">Carregando PDF...</p>
