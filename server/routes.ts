@@ -298,19 +298,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-        itemData.forEach((data, i) => {
+        // Render each column individually for better control
+        for (let i = 0; i < itemData.length; i++) {
           doc.rect(x, y, itemWidths[i], 25).stroke();
           
-          // Special handling for ERP code column (index 7)
-          if (i === 7) {
-            const erpText = recItem.item.erpCode || 'Pendente';
-            doc.fontSize(7).font('Helvetica').text(erpText, x + 2, y + 2);
-          } else {
-            doc.fontSize(7).font('Helvetica').text(data, x + 2, y + 2);
+          let textToRender = '';
+          switch (i) {
+            case 0: // ITEM
+              textToRender = (index + 1).toString();
+              break;
+            case 1: // DESCRIÇÃO DO MATERIAL
+              textToRender = recItem.item.description.substring(0, 20);
+              break;
+            case 2: // REFERÊNCIA
+              textToRender = recItem.item.commercialReference || '';
+              break;
+            case 3: // FABRICANTE
+              textToRender = recItem.item.materialType || 'equipamento';
+              break;
+            case 4: // QUANT
+              textToRender = recItem.suggestedQuantity.toString();
+              break;
+            case 5: // QTD MIN
+              textToRender = recItem.item.minQuantity?.toString() || '1';
+              break;
+            case 6: // QTD MAX
+              textToRender = recItem.item.maxQuantity?.toString() || '2';
+              break;
+            case 7: // Nº ESTOQUE - CRITICAL COLUMN
+              textToRender = recItem.item.erpCode || 'Pendente';
+              break;
+            case 8: // OBS
+              textToRender = recItem.item.criticality || 'Média';
+              break;
+            default:
+              textToRender = '';
           }
           
+          doc.fontSize(7).font('Helvetica').text(textToRender, x + 2, y + 2);
           x += itemWidths[i];
-        });
+        }
       });
 
       // Bottom sections
