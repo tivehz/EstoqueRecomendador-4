@@ -8,6 +8,7 @@ import { Link } from "wouter";
 import { Plus, Search, Eye, FileDown, Edit, Clock, CheckCircle, XCircle, FileText } from "lucide-react";
 import { useRecommendations } from "@/hooks/useRecommendations";
 import RecommendationModal from "@/components/RecommendationModal";
+import PDFViewer from "@/components/PDFViewer";
 
 export default function Recommendations() {
   const { data: recommendations = [], isLoading } = useRecommendations();
@@ -15,6 +16,7 @@ export default function Recommendations() {
   const [statusFilter, setStatusFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [selectedRecommendation, setSelectedRecommendation] = useState<number | null>(null);
+  const [pdfViewerRecommendation, setPdfViewerRecommendation] = useState<number | null>(null);
 
   const filteredRecommendations = recommendations.filter(rec => {
     const matchesSearch = rec.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -202,8 +204,8 @@ export default function Recommendations() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => setSelectedRecommendation(recommendation.id)}
-                          title="Ver detalhes"
+                          onClick={() => setPdfViewerRecommendation(recommendation.id)}
+                          title="Visualizar PDF"
                         >
                           <Eye className="h-4 w-4 text-stock-blue" />
                         </Button>
@@ -281,6 +283,13 @@ export default function Recommendations() {
         <RecommendationModal
           recommendationId={selectedRecommendation}
           onClose={() => setSelectedRecommendation(null)}
+        />
+      )}
+
+      {pdfViewerRecommendation && (
+        <PDFViewer
+          recommendationId={pdfViewerRecommendation}
+          onClose={() => setPdfViewerRecommendation(null)}
         />
       )}
     </div>
