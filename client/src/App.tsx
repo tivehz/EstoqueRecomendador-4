@@ -10,6 +10,7 @@ import Recommendations from "@/pages/Recommendations";
 import CreateItem from "@/pages/CreateItem";
 import CreateRecommendation from "@/pages/CreateRecommendation";
 import EditItem from "@/pages/EditItem";
+import EditItemCode from "@/pages/EditItemCode";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
 import { useAuth } from "@/hooks/useAuth";
@@ -42,6 +43,7 @@ function Router() {
         <Route path="/create-item" component={CreateItem} />
         <Route path="/create-recommendation" component={CreateRecommendation} />
         <Route path="/edit-item/:itemId" component={(params: any) => <EditItem itemId={params.itemId} />} />
+        <Route path="/edit-item-code/:itemId" component={(params: any) => <EditItemCode itemId={params.itemId} />} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

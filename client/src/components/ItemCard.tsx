@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Edit, CheckCircle } from "lucide-react";
+import { Edit, CheckCircle, Eye } from "lucide-react";
 import { Link } from "wouter";
 import type { Item } from "@shared/schema";
 
@@ -9,9 +9,10 @@ interface ItemCardProps {
   item: Item;
   onSelect?: (item: Item) => void;
   selected?: boolean;
+  onViewDetails?: (item: Item) => void;
 }
 
-export default function ItemCard({ item, onSelect, selected }: ItemCardProps) {
+export default function ItemCard({ item, onSelect, selected, onViewDetails }: ItemCardProps) {
   const getCriticalityColor = (criticality: string) => {
     switch (criticality) {
       case "alta":
@@ -119,15 +120,17 @@ export default function ItemCard({ item, onSelect, selected }: ItemCardProps) {
             variant="outline"
             size="sm"
             className="flex-1 bg-stock-blue-light text-stock-blue hover:bg-blue-200"
+            onClick={() => onViewDetails?.(item)}
           >
+            <Eye className="h-4 w-4 mr-1" />
             Ver Detalhes
           </Button>
-          <Link href={`/edit-item/${item.id}`}>
+          <Link href={`/edit-item-code/${item.id}`}>
             <Button
               variant="outline"
               size="sm"
               className="text-gray-600 hover:bg-gray-50"
-              title="Editar Item"
+              title="Editar Código ERP"
             >
               <Edit className="h-4 w-4" />
             </Button>

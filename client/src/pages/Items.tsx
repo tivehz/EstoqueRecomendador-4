@@ -7,6 +7,8 @@ import { Link } from "wouter";
 import { Plus, Search, Package, FileText } from "lucide-react";
 import { useItems } from "@/hooks/useItems";
 import ItemCard from "@/components/ItemCard";
+import ItemDetailsModal from "@/components/ItemDetailsModal";
+import type { Item } from "@shared/schema";
 
 export default function Items() {
   const { data: items = [], isLoading } = useItems();
