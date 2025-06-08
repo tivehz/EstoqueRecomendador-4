@@ -16,6 +16,7 @@ export const users = pgTable("users", {
 export const items = pgTable("items", {
   id: serial("id").primaryKey(),
   code: text("code").unique(),
+  erpCode: text("erp_code"),
   description: text("description").notNull(),
   commercialReference: text("commercial_reference"),
   unitOfMeasure: text("unit_of_measure").notNull(),

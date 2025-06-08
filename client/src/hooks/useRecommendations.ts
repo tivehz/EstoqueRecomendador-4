@@ -47,8 +47,8 @@ export function useRejectRecommendation() {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: async ({ id, approverId }: { id: number; approverId: string }) => {
-      return apiRequest("POST", `/api/recommendations/${id}/reject`, { approverId });
+    mutationFn: async ({ id, approverId, rejectionReason }: { id: number; approverId: string; rejectionReason?: string }) => {
+      return apiRequest("POST", `/api/recommendations/${id}/reject`, { approverId, rejectionReason });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/recommendations"] });

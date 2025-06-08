@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import RecommendationModal from "@/components/RecommendationModal";
 import PDFViewer from "@/components/PDFViewer";
+import RejectModal from "@/components/RejectModal";
 
 export default function Recommendations() {
   const { data: recommendations = [], isLoading } = useRecommendations();
@@ -21,6 +22,8 @@ export default function Recommendations() {
   const [typeFilter, setTypeFilter] = useState("");
   const [selectedRecommendation, setSelectedRecommendation] = useState<number | null>(null);
   const [pdfViewerRecommendation, setPdfViewerRecommendation] = useState<number | null>(null);
+  const [rejectModalOpen, setRejectModalOpen] = useState(false);
+  const [recommendationToReject, setRecommendationToReject] = useState<number | null>(null);
 
   const approveMutation = useApproveRecommendation();
   const rejectMutation = useRejectRecommendation();
@@ -97,16 +100,25 @@ export default function Recommendations() {
     }
   };
 
-  const handleReject = async (id: number) => {
+  const handleRejectClick = (id: number) => {
+    setRecommendationToReject(id);
+    setRejectModalOpen(true);
+  };
+
+  const handleRejectConfirm = async (rejectionReason: string) => {
+    if (!recommendationToReject) return;
+    
     try {
       await rejectMutation.mutateAsync({ 
-        id, 
-        approverId: user?.username || "gestor" 
+        id: recommendationToReject, 
+        approverId: user?.username || "gestor",
+        rejectionReason
       });
       toast({
         title: "Recomendação rejeitada!",
-        description: "A recomendação foi rejeitada.",
+        description: "A recomendação foi rejeitada e o motivo foi enviado ao solicitante.",
       });
+      setRecommendationToReject(null);
     } catch (error) {
       toast({
         title: "Erro ao rejeitar",
@@ -279,7 +291,7 @@ export default function Recommendations() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => handleReject(recommendation.id)}
+                              onClick={() => handleRejectClick(recommendation.id)}
                               title="Rejeitar"
                               className="hover:bg-red-100"
                               disabled={rejectMutation.isPending}
@@ -364,6 +376,17 @@ export default function Recommendations() {
           onClose={() => setPdfViewerRecommendation(null)}
         />
       )}
+
+      {/* Reject Modal */}
+      <RejectModal
+        isOpen={rejectModalOpen}
+        onClose={() => {
+          setRejectModalOpen(false);
+          setRecommendationToReject(null);
+        }}
+        onReject={handleRejectConfirm}
+        isLoading={rejectMutation.isPending}
+      />
     </div>
   );
 }
