@@ -200,6 +200,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Recommendation not found" });
       }
 
+      console.log("PDF Generation for recommendation:", id);
+      console.log("Full recommendation data:", JSON.stringify(recommendation, null, 2));
+
       // Create PDF with modern layout
       const doc = new PDFDocument({ margin: 50 });
       res.setHeader('Content-Type', 'application/pdf');
