@@ -1,4 +1,4 @@
-import { users, items, recommendations, recommendationItems, type User, type Item, type Recommendation, type RecommendationItem, type InsertUser, type InsertItem, type InsertRecommendation, type InsertRecommendationItem, type RecommendationWithItems } from "@shared/schema";
+import { items, recommendations, recommendationItems, type Item, type Recommendation, type RecommendationItem, type InsertItem, type InsertRecommendation, type InsertRecommendationItem, type RecommendationWithItems } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql } from "drizzle-orm";
 
