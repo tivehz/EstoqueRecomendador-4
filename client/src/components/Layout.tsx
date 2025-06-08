@@ -1,5 +1,7 @@
 import { Link, useLocation } from "wouter";
-import { Warehouse, Bell, User } from "lucide-react";
+import { Warehouse, Bell, User, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -7,6 +9,7 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
+  const { user, logout } = useAuth();
 
   const isActive = (path: string) => {
     if (path === "/" && (location === "/" || location === "/dashboard")) {
@@ -52,7 +55,7 @@ export default function Layout({ children }: LayoutProps) {
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <span className="text-white/80 text-sm">Usuário Solicitante</span>
+              <span className="text-white/80 text-sm">{user?.name || 'Usuário'}</span>
               <div className="flex items-center space-x-2">
                 <button className="text-white/80 hover:text-white transition-colors">
                   <Bell size={20} />
@@ -60,6 +63,14 @@ export default function Layout({ children }: LayoutProps) {
                 <button className="text-white/80 hover:text-white transition-colors">
                   <User size={20} />
                 </button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={logout}
+                  className="text-white/80 hover:text-white hover:bg-white/10"
+                >
+                  <LogOut size={16} />
+                </Button>
               </div>
             </div>
           </div>
