@@ -15,13 +15,15 @@ export default function PDFViewer({ recommendationId, onClose }: PDFViewerProps)
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
 
   const { data: recommendation } = useQuery<RecommendationWithItems>({
-    queryKey: [`/api/recommendations/${recommendationId}`],
+    queryKey: ["/api/recommendations", recommendationId],
   });
 
   useEffect(() => {
     const generatePDF = async () => {
       try {
-        const response = await fetch(`/api/recommendations/${recommendationId}/pdf`);
+        // Add cache busting parameter to ensure fresh data
+        const timestamp = new Date().getTime();
+        const response = await fetch(`/api/recommendations/${recommendationId}/pdf?t=${timestamp}`);
         if (response.ok) {
           const blob = await response.blob();
           const url = window.URL.createObjectURL(blob);
@@ -39,7 +41,7 @@ export default function PDFViewer({ recommendationId, onClose }: PDFViewerProps)
         window.URL.revokeObjectURL(pdfUrl);
       }
     };
-  }, [recommendationId]);
+  }, [recommendationId, recommendation]);
 
   const handleDownload = () => {
     if (pdfUrl) {
