@@ -208,22 +208,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-      // Create PDF with modern layout
-      const doc = new PDFDocument({ margin: 50 });
+      // Create PDF with landscape layout for better table display
+      const doc = new PDFDocument({ 
+        margin: 30,
+        size: 'A4',
+        layout: 'landscape'
+      });
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `inline; filename="recomendacao-${id}.pdf"`);
       
       doc.pipe(res);
 
-      // Header section
-      doc.fontSize(18).font('Helvetica-Bold').text('Relatório da Recomendação', 50, 50);
+      // Header section - adjusted for landscape
+      doc.fontSize(18).font('Helvetica-Bold').text('Relatório da Recomendação', 30, 30);
       
-      // Close PDF button area (for visual consistency)
-      doc.fontSize(10).font('Helvetica').text('Fechar PDF', 450, 50);
-      
-      // Company header
-      doc.fontSize(16).font('Helvetica-Bold').text('ITF CHEMICAL', 100, 100);
-      doc.fontSize(14).font('Helvetica-Bold').text('RECOMENDAÇÃO - EMPRESA1', 300, 100);
+      // Company header - centered for landscape
+      doc.fontSize(16).font('Helvetica-Bold').text('ITF CHEMICAL', 350, 60);
+      doc.fontSize(14).font('Helvetica-Bold').text('RECOMENDAÇÃO - EMPRESA1', 330, 80);
 
       // Info boxes
       let y = 140;
@@ -264,11 +265,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         x += colWidths[i];
       });
 
-      // Items table
+      // Items table - centered for landscape
       y += 50;
       const itemHeaders = ['ITEM', 'Nº ESTOQUE', 'DESCRIÇÃO DO MATERIAL', 'REFERÊNCIA', 'FABRICANTE', 'QUANT', 'QTD MIN', 'QTD MAX', 'OBS'];
-      const itemWidths = [40, 80, 100, 70, 70, 50, 50, 50, 80];
-      x = 50;
+      const itemWidths = [50, 90, 150, 90, 90, 60, 60, 60, 90];
+      x = 30;
 
       // Items header
       itemHeaders.forEach((header, i) => {
