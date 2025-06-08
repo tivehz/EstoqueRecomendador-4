@@ -1,32 +1,62 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Download, Printer, X } from "lucide-react";
 import { useRecommendation } from "@/hooks/useRecommendations";
+import * as pdfjsLib from 'pdfjs-dist';
 
 interface PDFViewerProps {
   recommendationId: number;
   onClose: () => void;
 }
 
+// Set up PDF.js worker - match the version with the installed package
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/5.3.31/pdf.worker.min.js`;
+
 export default function PDFViewer({ recommendationId, onClose }: PDFViewerProps) {
-  const [pdfUrl, setPdfUrl] = useState<string>("");
-  const [showFallback, setShowFallback] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const { data: recommendation } = useRecommendation(recommendationId);
 
   useEffect(() => {
-    const loadPDF = async () => {
+    const loadAndRenderPDF = async () => {
+      setIsLoading(true);
+      setError(null);
+      
       try {
-        // Use direct URL instead of blob to avoid CORS issues
-        const directUrl = `/api/recommendations/${recommendationId}/pdf?t=${Date.now()}`;
-        setPdfUrl(directUrl);
+        const response = await fetch(`/api/recommendations/${recommendationId}/pdf`);
+        if (!response.ok) {
+          throw new Error('Failed to load PDF');
+        }
+        
+        const arrayBuffer = await response.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+        const page = await pdf.getPage(1);
+        
+        if (canvasRef.current) {
+          const canvas = canvasRef.current;
+          const context = canvas.getContext('2d');
+          const viewport = page.getViewport({ scale: 1.5 });
+          
+          canvas.height = viewport.height;
+          canvas.width = viewport.width;
+          
+          await page.render({
+            canvasContext: context!,
+            viewport: viewport
+          }).promise;
+        }
+        
+        setIsLoading(false);
       } catch (error) {
         console.error('Error loading PDF:', error);
-        setShowFallback(true);
+        setError('Erro ao carregar PDF');
+        setIsLoading(false);
       }
     };
 
-    loadPDF();
+    loadAndRenderPDF();
   }, [recommendationId]);
 
   const handleDownload = async () => {
@@ -51,14 +81,19 @@ export default function PDFViewer({ recommendationId, onClose }: PDFViewerProps)
 
   const handlePrint = async () => {
     try {
-      if (pdfUrl) {
-        const printWindow = window.open(pdfUrl, '_blank');
-        if (printWindow) {
-          printWindow.addEventListener('load', () => {
-            printWindow.print();
-          });
-        }
+      const response = await fetch(`/api/recommendations/${recommendationId}/pdf`);
+      if (!response.ok) {
+        throw new Error('Failed to load PDF for printing');
       }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const printWindow = window.open(url, '_blank');
+      if (printWindow) {
+        printWindow.addEventListener('load', () => {
+          printWindow.print();
+        });
+      }
+      URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Error printing PDF:', error);
     }
@@ -99,19 +134,29 @@ export default function PDFViewer({ recommendationId, onClose }: PDFViewerProps)
         </DialogHeader>
         
         {/* PDF Viewer */}
-        <div className="w-full h-[70vh] border border-gray-300">
-          {pdfUrl ? (
-            <embed
-              src={pdfUrl}
-              type="application/pdf"
-              width="100%"
-              height="100%"
-              style={{ border: 'none' }}
-            />
-          ) : (
+        <div className="w-full h-[70vh] border border-gray-300 overflow-auto">
+          {isLoading && (
             <div className="flex items-center justify-center h-full">
               <p className="text-gray-600">Carregando PDF...</p>
             </div>
+          )}
+          
+          {error && (
+            <div className="flex flex-col items-center justify-center h-full space-y-4">
+              <p className="text-red-600">{error}</p>
+              <Button onClick={handleDownload}>
+                <Download className="mr-2 h-4 w-4" />
+                Baixar PDF
+              </Button>
+            </div>
+          )}
+          
+          {!isLoading && !error && (
+            <canvas
+              ref={canvasRef}
+              className="w-full"
+              style={{ maxWidth: '100%', height: 'auto' }}
+            />
           )}
         </div>
       </DialogContent>
