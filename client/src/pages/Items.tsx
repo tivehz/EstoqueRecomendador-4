@@ -19,8 +19,8 @@ export default function Items() {
                          item.code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.commercialReference?.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesStatus = !statusFilter || item.status === statusFilter;
-    const matchesType = !typeFilter || item.materialType === typeFilter;
+    const matchesStatus = !statusFilter || statusFilter === "all" || item.status === statusFilter;
+    const matchesType = !typeFilter || typeFilter === "all" || item.materialType === typeFilter;
 
     return matchesSearch && matchesStatus && matchesType;
   });
@@ -82,7 +82,7 @@ export default function Items() {
                   <SelectValue placeholder="Todos os Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todos os Status</SelectItem>
+                  <SelectItem value="all">Todos os Status</SelectItem>
                   <SelectItem value="em_uso">Em uso</SelectItem>
                   <SelectItem value="manutencao">Manutenção</SelectItem>
                   <SelectItem value="inativo">Inativo</SelectItem>
@@ -94,7 +94,7 @@ export default function Items() {
                   <SelectValue placeholder="Tipo de Material" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Tipo de Material</SelectItem>
+                  <SelectItem value="all">Tipo de Material</SelectItem>
                   <SelectItem value="sobressalente">Sobressalente</SelectItem>
                   <SelectItem value="consumivel">Consumível</SelectItem>
                   <SelectItem value="equipamento">Equipamento</SelectItem>
@@ -105,8 +105,8 @@ export default function Items() {
                 variant="outline" 
                 onClick={() => {
                   setSearchTerm("");
-                  setStatusFilter("");
-                  setTypeFilter("");
+                  setStatusFilter("all");
+                  setTypeFilter("all");
                 }}
               >
                 Limpar Filtros

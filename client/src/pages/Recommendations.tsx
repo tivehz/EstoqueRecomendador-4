@@ -20,8 +20,8 @@ export default function Recommendations() {
     const matchesSearch = rec.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          rec.id.toString().includes(searchTerm);
     
-    const matchesStatus = !statusFilter || rec.status === statusFilter;
-    const matchesType = !typeFilter || rec.type === typeFilter;
+    const matchesStatus = !statusFilter || statusFilter === "all" || rec.status === statusFilter;
+    const matchesType = !typeFilter || typeFilter === "all" || rec.type === typeFilter;
 
     return matchesSearch && matchesStatus && matchesType;
   });
@@ -120,7 +120,7 @@ export default function Recommendations() {
                   <SelectValue placeholder="Todos os Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todos os Status</SelectItem>
+                  <SelectItem value="all">Todos os Status</SelectItem>
                   <SelectItem value="pending">Pendente</SelectItem>
                   <SelectItem value="approved">Aprovado</SelectItem>
                   <SelectItem value="rejected">Rejeitado</SelectItem>
@@ -132,7 +132,7 @@ export default function Recommendations() {
                   <SelectValue placeholder="Todos os Tipos" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todos os Tipos</SelectItem>
+                  <SelectItem value="all">Todos os Tipos</SelectItem>
                   <SelectItem value="reposicao">Reposição</SelectItem>
                   <SelectItem value="emergencia">Emergência</SelectItem>
                   <SelectItem value="projeto">Projeto</SelectItem>
@@ -144,8 +144,8 @@ export default function Recommendations() {
                 variant="outline" 
                 onClick={() => {
                   setSearchTerm("");
-                  setStatusFilter("");
-                  setTypeFilter("");
+                  setStatusFilter("all");
+                  setTypeFilter("all");
                 }}
                 className="bg-stock-blue text-white hover:bg-stock-blue-dark"
               >
