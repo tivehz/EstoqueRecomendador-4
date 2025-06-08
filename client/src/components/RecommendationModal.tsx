@@ -283,6 +283,19 @@ export default function RecommendationModal({ recommendationId, onClose }: Recom
                 </Card>
               )}
 
+              {/* Rejection reason display */}
+              {recommendation.status === "rejected" && recommendation.rejectionReason && (
+                <Card className="bg-red-50 border-red-200 mb-6">
+                  <CardContent className="p-4">
+                    <h4 className="font-medium text-red-900 mb-2">Motivo da Rejeição</h4>
+                    <p className="text-red-700">{recommendation.rejectionReason}</p>
+                    <p className="text-sm text-red-600 mt-2">
+                      Revise as informações e crie uma nova recomendação com as correções necessárias.
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+
               {/* Status info for solicitantes */}
               {recommendation.status === "pending" && user?.role === "solicitante" && (
                 <Card className="bg-orange-50 border-orange-200">
