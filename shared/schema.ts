@@ -1,4 +1,5 @@
 import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -41,6 +42,26 @@ export const recommendationItems = pgTable("recommendation_items", {
   itemId: integer("item_id").references(() => items.id),
   suggestedQuantity: integer("suggested_quantity").notNull(),
 });
+
+// Relations
+export const itemsRelations = relations(items, ({ many }) => ({
+  recommendationItems: many(recommendationItems),
+}));
+
+export const recommendationsRelations = relations(recommendations, ({ many }) => ({
+  items: many(recommendationItems),
+}));
+
+export const recommendationItemsRelations = relations(recommendationItems, ({ one }) => ({
+  recommendation: one(recommendations, {
+    fields: [recommendationItems.recommendationId],
+    references: [recommendations.id],
+  }),
+  item: one(items, {
+    fields: [recommendationItems.itemId],
+    references: [items.id],
+  }),
+}));
 
 export const insertItemSchema = createInsertSchema(items).omit({
   id: true,
