@@ -1,7 +1,17 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, varchar } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+// Users table for authentication
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  username: varchar("username", { length: 50 }).notNull().unique(),
+  password: varchar("password", { length: 255 }).notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
+  role: varchar("role", { length: 20 }).notNull().default("solicitante"), // "solicitante" or "gestor"
+  createdAt: timestamp("created_at").defaultNow(),
+});
 
 export const items = pgTable("items", {
   id: serial("id").primaryKey(),
@@ -88,3 +98,12 @@ export type InsertRecommendationItem = z.infer<typeof insertRecommendationItemSc
 export interface RecommendationWithItems extends Recommendation {
   items: (RecommendationItem & { item: Item })[];
 }
+
+// User schemas and types
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;

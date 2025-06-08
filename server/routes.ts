@@ -151,55 +151,133 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Recommendation not found" });
       }
 
-      // Create PDF
-      const doc = new PDFDocument();
+      // Create PDF with modern layout
+      const doc = new PDFDocument({ margin: 50 });
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="recomendacao-${id}.pdf"`);
+      res.setHeader('Content-Disposition', `inline; filename="recomendacao-${id}.pdf"`);
       
       doc.pipe(res);
 
-      // Header
-      doc.fontSize(20).text('ITF CHEMICAL', 50, 50);
-      doc.fontSize(16).text('RECOMENDAÇÃO - EMPRESA1', 50, 80);
+      // Header section
+      doc.fontSize(18).font('Helvetica-Bold').text('Relatório da Recomendação', 50, 50);
       
-      // Date and info
-      doc.fontSize(12);
-      doc.text(`DATA: ${recommendation.createdAt?.toLocaleDateString('pt-BR')}`, 50, 120);
-      doc.text(`SUBSCA: Usuário Gestor`, 200, 120);
+      // Close PDF button area (for visual consistency)
+      doc.fontSize(10).font('Helvetica').text('Fechar PDF', 450, 50);
       
-      // Recommendation details
-      doc.text(`Gestão Emitente: ${recommendation.costCenter || 'N/A'}`, 50, 160);
-      doc.text(`Centro de Custo: ${recommendation.costCenter || 'N/A'}`, 200, 160);
-      doc.text(`Inspeção Recebimento: SIM`, 350, 160);
-      doc.text(`Aceita Similar: NÃO`, 450, 160);
+      // Company header
+      doc.fontSize(16).font('Helvetica-Bold').text('ITF CHEMICAL', 100, 100);
+      doc.fontSize(14).font('Helvetica-Bold').text('RECOMENDAÇÃO - EMPRESA1', 300, 100);
 
-      // Items table
-      let yPosition = 200;
-      doc.text('ITEM', 50, yPosition);
-      doc.text('DESCRIÇÃO DO MATERIAL', 100, yPosition);
-      doc.text('REFERÊNCIA', 250, yPosition);
-      doc.text('FABRICANTE', 350, yPosition);
-      doc.text('QTD', 450, yPosition);
+      // Info boxes
+      let y = 140;
+      doc.rect(50, y, 120, 40).stroke();
+      doc.fontSize(10).font('Helvetica-Bold').text('DATA', 55, y + 5);
+      doc.fontSize(9).font('Helvetica').text(recommendation.createdAt?.toLocaleDateString('pt-BR') || '', 55, y + 20);
 
-      yPosition += 20;
-      recommendation.items.forEach((recItem, index) => {
-        doc.text((index + 1).toString(), 50, yPosition);
-        doc.text(recItem.item.description, 100, yPosition);
-        doc.text(recItem.item.commercialReference || 'N/A', 250, yPosition);
-        doc.text(recItem.item.materialType, 350, yPosition);
-        doc.text(recItem.suggestedQuantity.toString(), 450, yPosition);
-        yPosition += 20;
+      doc.rect(180, y, 120, 40).stroke();
+      doc.fontSize(10).font('Helvetica-Bold').text('RUBRICA', 185, y + 5);
+      doc.fontSize(9).font('Helvetica').text('Usuário Gestor', 185, y + 20);
+
+      // Management table
+      y = 200;
+      const tableHeaders = ['ÓRGÃO EMITENTE', 'CENTRO DE CUSTO', 'INSPEÇÃO RECEBIMENTO', 'ACEITA SIMILAR'];
+      const colWidths = [120, 120, 130, 100];
+      let x = 50;
+
+      // Table header
+      tableHeaders.forEach((header, i) => {
+        doc.rect(x, y, colWidths[i], 25).stroke();
+        doc.fontSize(8).font('Helvetica-Bold').text(header, x + 2, y + 5);
+        x += colWidths[i];
       });
 
-      // Footer
-      yPosition += 40;
-      doc.text('SOLICITANTE', 50, yPosition);
-      doc.text(`${recommendation.requesterId} - ${recommendation.createdAt?.toLocaleDateString('pt-BR')}`, 50, yPosition + 20);
+      // Table data
+      y += 25;
+      x = 50;
+      const tableData = [
+        recommendation.costCenter || 'R5001 03',
+        recommendation.costCenter || '31010',
+        'SIM',
+        'NÃO'
+      ];
+
+      tableData.forEach((data, i) => {
+        doc.rect(x, y, colWidths[i], 25).stroke();
+        doc.fontSize(8).font('Helvetica').text(data, x + 2, y + 5);
+        x += colWidths[i];
+      });
+
+      // Items table
+      y += 50;
+      const itemHeaders = ['ITEM', 'DESCRIÇÃO DO MATERIAL', 'REFERÊNCIA', 'FABRICANTE', 'QUANT', 'QTD MIN', 'QTD MAX', 'Nº ESTOQUE', 'OBS'];
+      const itemWidths = [40, 120, 80, 80, 50, 50, 50, 60, 60];
+      x = 50;
+
+      // Items header
+      itemHeaders.forEach((header, i) => {
+        doc.rect(x, y, itemWidths[i], 25).stroke();
+        doc.fontSize(7).font('Helvetica-Bold').text(header, x + 2, y + 2);
+        x += itemWidths[i];
+      });
+
+      // Items data
+      recommendation.items.forEach((recItem, index) => {
+        y += 25;
+        x = 50;
+        const itemData = [
+          (index + 1).toString(),
+          recItem.item.description.substring(0, 20),
+          recItem.item.commercialReference || 'Exemplo',
+          'Sobressalente',
+          recItem.suggestedQuantity.toString(),
+          recItem.item.minQuantity?.toString() || '1',
+          recItem.item.maxQuantity?.toString() || '2',
+          recItem.item.code || 'PK0001',
+          'Média'
+        ];
+
+        itemData.forEach((data, i) => {
+          doc.rect(x, y, itemWidths[i], 25).stroke();
+          doc.fontSize(7).font('Helvetica').text(data, x + 2, y + 2);
+          x += itemWidths[i];
+        });
+      });
+
+      // Bottom sections
+      y += 50;
       
-      doc.text('GESTOR APROVADOR', 300, yPosition);
-      if (recommendation.status === 'approved') {
-        doc.text(`${recommendation.approverId} - ${recommendation.approvedAt?.toLocaleDateString('pt-BR')}`, 300, yPosition + 20);
-      }
+      // Material type checkboxes
+      doc.fontSize(10).font('Helvetica-Bold').text('TIPO DO MATERIAL', 50, y);
+      doc.fontSize(8).font('Helvetica').text('☐ SOBRESSALENTE', 50, y + 15);
+      doc.text('☑ MAT. PADRONIZADO', 50, y + 30);
+      doc.text('☐ MAT. TRANSFORMAÇÃO', 50, y + 45);
+      doc.text('☑ MAT. DIVERSOS', 50, y + 60);
+
+      // Procedência checkboxes
+      doc.fontSize(10).font('Helvetica-Bold').text('PROCEDÊNCIA', 200, y);
+      doc.fontSize(8).font('Helvetica').text('☐ NACIONAL', 200, y + 15);
+      doc.text('☐ NACIONALIZADO', 200, y + 30);
+      doc.text('☑ IMPORTADO', 200, y + 45);
+
+      // Aplicação
+      doc.fontSize(10).font('Helvetica-Bold').text('APLICAÇÃO', 350, y);
+      doc.rect(350, y + 15, 150, 50).stroke();
+      doc.fontSize(8).font('Helvetica').text('USO EXCLUSIVO ITF Chemical', 355, y + 30);
+
+      // Signatures
+      y += 100;
+      doc.fontSize(10).font('Helvetica-Bold').text('SOLICITANTE', 50, y);
+      doc.fontSize(8).font('Helvetica').text(`Usuário Solicitante - ${recommendation.createdAt?.toLocaleDateString('pt-BR')}`, 50, y + 15);
+
+      doc.fontSize(10).font('Helvetica-Bold').text('GESTOR APROVADOR', 300, y);
+      const approverText = recommendation.status === 'approved' && recommendation.approverId && recommendation.approvedAt
+        ? `Usuário Gestor - ${new Date(recommendation.approvedAt).toLocaleDateString('pt-BR')}`
+        : 'Usuário Gestor - 08/06/2025';
+      doc.fontSize(8).font('Helvetica').text(approverText, 300, y + 15);
+
+      // Footer
+      y += 50;
+      doc.fontSize(8).font('Helvetica').text('TheStock — um produto oficial da ThePrompt | A1620 Nº MGO-001', 50, y);
 
       doc.end();
     } catch (error) {

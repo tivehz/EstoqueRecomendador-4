@@ -1,8 +1,15 @@
-import { items, recommendations, recommendationItems, type Item, type Recommendation, type RecommendationItem, type InsertItem, type InsertRecommendation, type InsertRecommendationItem, type RecommendationWithItems } from "@shared/schema";
+import { users, items, recommendations, recommendationItems, type User, type InsertUser, type Item, type Recommendation, type RecommendationItem, type InsertItem, type InsertRecommendation, type InsertRecommendationItem, type RecommendationWithItems } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
+  // Users
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  initializeDemoUsers(): Promise<void>;
+  authenticateUser(username: string, password: string): Promise<User | null>;
+  
   // Items
   getItems(): Promise<Item[]>;
   getItem(id: number): Promise<Item | undefined>;
@@ -28,6 +35,55 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  // User operations
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .returning();
+    return user;
+  }
+
+  async initializeDemoUsers(): Promise<void> {
+    // Check if users already exist
+    const existingUsers = await db.select().from(users);
+    if (existingUsers.length > 0) return;
+
+    // Create demo users
+    await db.insert(users).values([
+      {
+        username: "solicitante",
+        password: "senha123", // In production, this should be hashed
+        name: "Usuário Solicitante",
+        role: "solicitante"
+      },
+      {
+        username: "gestor",
+        password: "senha123", // In production, this should be hashed
+        name: "Usuário Gestor",
+        role: "gestor"
+      }
+    ]);
+  }
+
+  async authenticateUser(username: string, password: string): Promise<User | null> {
+    const user = await this.getUserByUsername(username);
+    if (user && user.password === password) {
+      return user;
+    }
+    return null;
+  }
+
   async getItems(): Promise<Item[]> {
     return await db.select().from(items).orderBy(desc(items.createdAt));
   }
