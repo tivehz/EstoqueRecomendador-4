@@ -10,7 +10,7 @@ export function useRecommendations() {
 
 export function useRecommendation(id: number) {
   return useQuery<RecommendationWithItems>({
-    queryKey: [`/api/recommendations/${id}`],
+    queryKey: ["/api/recommendations", id],
     enabled: !!id,
   });
 }

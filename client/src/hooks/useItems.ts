@@ -38,7 +38,11 @@ export function useUpdateItem(id: number) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/items"] });
-      queryClient.invalidateQueries({ queryKey: [`/api/items/${id}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/items", id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/recommendations"] });
+      queryClient.invalidateQueries({ predicate: (query) => 
+        query.queryKey[0] === "/api/recommendations" && typeof query.queryKey[1] === "number"
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
     },
   });
