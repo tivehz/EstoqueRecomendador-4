@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { 
   FileDown, 
@@ -26,6 +27,7 @@ export default function RecommendationModal({ recommendationId, onClose }: Recom
   const [showPDF, setShowPDF] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const { data: recommendation, isLoading } = useQuery<RecommendationWithItems>({
     queryKey: [`/api/recommendations/${recommendationId}`],
@@ -33,7 +35,7 @@ export default function RecommendationModal({ recommendationId, onClose }: Recom
 
   const approveMutation = useMutation({
     mutationFn: () => apiRequest("POST", `/api/recommendations/${recommendationId}/approve`, {
-      approverId: "usuario_gestor"
+      approverId: user?.username || "gestor"
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/recommendations"] });
@@ -55,7 +57,7 @@ export default function RecommendationModal({ recommendationId, onClose }: Recom
 
   const rejectMutation = useMutation({
     mutationFn: () => apiRequest("POST", `/api/recommendations/${recommendationId}/reject`, {
-      approverId: "usuario_gestor"
+      approverId: user?.username || "gestor"
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/recommendations"] });
@@ -251,12 +253,12 @@ export default function RecommendationModal({ recommendationId, onClose }: Recom
                 </CardContent>
               </Card>
 
-              {/* Manager Actions */}
-              {recommendation.status === "pending" && (
-                <Card>
+              {/* Manager Actions - Only show to gestores */}
+              {recommendation.status === "pending" && user?.role === "gestor" && (
+                <Card className="bg-blue-50 border-blue-200">
                   <CardContent className="p-4">
-                    <h4 className="font-medium text-gray-900 mb-3">Ações do Gestor</h4>
-                    <p className="text-sm text-gray-600 mb-4">Aprove ou rejeite esta recomendação</p>
+                    <h4 className="font-medium text-blue-900 mb-3">Ações do Gestor</h4>
+                    <p className="text-sm text-blue-700 mb-4">Aprove ou rejeite esta recomendação</p>
                     
                     <div className="flex space-x-3">
                       <Button
@@ -277,6 +279,18 @@ export default function RecommendationModal({ recommendationId, onClose }: Recom
                         {rejectMutation.isPending ? "Rejeitando..." : "Rejeitar"}
                       </Button>
                     </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Status info for solicitantes */}
+              {recommendation.status === "pending" && user?.role === "solicitante" && (
+                <Card className="bg-orange-50 border-orange-200">
+                  <CardContent className="p-4">
+                    <h4 className="font-medium text-orange-900 mb-2">Aguardando Aprovação</h4>
+                    <p className="text-sm text-orange-700">
+                      Esta recomendação está aguardando aprovação do gestor.
+                    </p>
                   </CardContent>
                 </Card>
               )}

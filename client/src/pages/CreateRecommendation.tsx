@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { ArrowLeft, Plus, Package, X, Send } from "lucide-react";
 import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useItems } from "@/hooks/useItems";
 import { useForm } from "react-hook-form";
@@ -28,6 +29,7 @@ export default function CreateRecommendation() {
   const { data: items = [] } = useItems();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const {
     register,
@@ -38,10 +40,17 @@ export default function CreateRecommendation() {
   } = useForm<InsertRecommendation>({
     resolver: zodResolver(insertRecommendationSchema),
     defaultValues: {
-      requesterId: "usuario_solicitante",
+      requesterId: user?.username || "solicitante",
       status: "pending",
     },
   });
+
+  // Update requesterId when user changes
+  useEffect(() => {
+    if (user?.username) {
+      setValue("requesterId", user.username);
+    }
+  }, [user?.username, setValue]);
 
   const createRecommendationMutation = useMutation({
     mutationFn: async (data: InsertRecommendation) => {
