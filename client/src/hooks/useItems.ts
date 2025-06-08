@@ -10,7 +10,7 @@ export function useItems() {
 
 export function useItem(id: number) {
   return useQuery<Item>({
-    queryKey: [`/api/items/${id}`],
+    queryKey: ["/api/items", id],
     enabled: !!id,
   });
 }
