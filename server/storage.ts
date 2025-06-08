@@ -75,7 +75,6 @@ export class MemStorage implements IStorage {
         status: "em_uso",
         city: "Maceió",
         state: "AL",
-        photoUrl: null,
         createdAt: new Date(),
       },
       {
@@ -94,7 +93,6 @@ export class MemStorage implements IStorage {
         status: "em_uso",
         city: "Maceió",
         state: "AL",
-        photoUrl: null,
         createdAt: new Date(),
       },
       {
@@ -113,7 +111,6 @@ export class MemStorage implements IStorage {
         status: "em_uso",
         city: "Maceió",
         state: "AL",
-        photoUrl: null,
         createdAt: new Date(),
       },
     ];
@@ -166,6 +163,11 @@ export class MemStorage implements IStorage {
     const item: Item = {
       ...insertItem,
       id,
+      code: insertItem.code || null,
+      commercialReference: insertItem.commercialReference || null,
+      city: insertItem.city || null,
+      state: insertItem.state || null,
+      status: insertItem.status || "em_uso",
       createdAt: new Date(),
     };
     this.items.set(id, item);
@@ -230,6 +232,10 @@ export class MemStorage implements IStorage {
     const recommendation: Recommendation = {
       ...insertRecommendation,
       id,
+      status: insertRecommendation.status || "pending",
+      costCenter: insertRecommendation.costCenter || null,
+      approverId: insertRecommendation.approverId || null,
+      attachments: insertRecommendation.attachments || null,
       createdAt: new Date(),
       approvedAt: null,
     };
@@ -242,6 +248,7 @@ export class MemStorage implements IStorage {
         ...item,
         id: itemId,
         recommendationId: id,
+        itemId: item.itemId || null,
       };
       this.recommendationItems.set(itemId, recItem);
       return recItem;

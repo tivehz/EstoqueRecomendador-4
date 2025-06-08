@@ -38,24 +38,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/items", upload.single('photo'), async (req, res) => {
+  app.post("/api/items", async (req, res) => {
     try {
       const parsedData = insertItemSchema.parse(req.body);
-      
-      // Handle file upload
-      let photoUrl = null;
-      if (req.file) {
-        const fileName = `${Date.now()}-${req.file.originalname}`;
-        const filePath = path.join('uploads', fileName);
-        fs.renameSync(req.file.path, filePath);
-        photoUrl = `/uploads/${fileName}`;
-      }
-
-      const item = await storage.createItem({
-        ...parsedData,
-        photoUrl,
-      });
-      
+      const item = await storage.createItem(parsedData);
       res.status(201).json(item);
     } catch (error) {
       if (error instanceof z.ZodError) {

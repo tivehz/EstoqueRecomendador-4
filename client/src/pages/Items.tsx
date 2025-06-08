@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link } from "wouter";
-import { Plus, Search, Package } from "lucide-react";
+import { Plus, Search, Package, FileText } from "lucide-react";
 import { useItems } from "@/hooks/useItems";
 import ItemCard from "@/components/ItemCard";
 

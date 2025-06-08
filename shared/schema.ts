@@ -18,7 +18,6 @@ export const items = pgTable("items", {
   status: text("status").notNull().default("em_uso"),
   city: text("city"),
   state: text("state"),
-  photoUrl: text("photo_url"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
