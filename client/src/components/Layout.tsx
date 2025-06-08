@@ -1,0 +1,75 @@
+import { Link, useLocation } from "wouter";
+import { Warehouse, Bell, User } from "lucide-react";
+
+interface LayoutProps {
+  children: React.ReactNode;
+}
+
+export default function Layout({ children }: LayoutProps) {
+  const [location] = useLocation();
+
+  const isActive = (path: string) => {
+    if (path === "/" && (location === "/" || location === "/dashboard")) {
+      return true;
+    }
+    return location.startsWith(path) && path !== "/";
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Navigation Header */}
+      <nav className="bg-stock-blue shadow-sm">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 justify-between">
+            <div className="flex items-center">
+              <div className="flex-shrink-0 flex items-center">
+                <Warehouse className="text-white text-2xl mr-3" size={28} />
+                <span className="text-white text-xl font-bold">TheStock</span>
+                <span className="text-white/80 text-sm ml-2">ITF Chemical</span>
+              </div>
+              <div className="hidden md:ml-10 md:flex md:space-x-8">
+                <Link href="/">
+                  <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive("/") ? "text-white" : "text-white/80 hover:text-white"
+                  }`}>
+                    Início
+                  </a>
+                </Link>
+                <Link href="/items">
+                  <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive("/items") ? "text-white" : "text-white/80 hover:text-white"
+                  }`}>
+                    Itens
+                  </a>
+                </Link>
+                <Link href="/recommendations">
+                  <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive("/recommendations") ? "text-white" : "text-white/80 hover:text-white"
+                  }`}>
+                    Recomendações
+                  </a>
+                </Link>
+              </div>
+            </div>
+            <div className="flex items-center space-x-4">
+              <span className="text-white/80 text-sm">Usuário Solicitante</span>
+              <div className="flex items-center space-x-2">
+                <button className="text-white/80 hover:text-white transition-colors">
+                  <Bell size={20} />
+                </button>
+                <button className="text-white/80 hover:text-white transition-colors">
+                  <User size={20} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        {children}
+      </main>
+    </div>
+  );
+}
