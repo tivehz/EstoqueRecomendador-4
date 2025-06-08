@@ -273,6 +273,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       recommendation.items.forEach((recItem, index) => {
         y += 25;
         x = 50;
+        
+        console.log(`PDF Generation - Item ${index + 1}:`, {
+          id: recItem.item.id,
+          description: recItem.item.description,
+          erpCode: recItem.item.erpCode,
+          fullItem: JSON.stringify(recItem.item)
+        });
+        
         const itemData = [
           (index + 1).toString(),
           recItem.item.description.substring(0, 20),
