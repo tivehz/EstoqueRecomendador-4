@@ -222,16 +222,28 @@ export default function RecommendationModal({ recommendationId, onClose }: Recom
               
               <div className="space-y-4">
                 {recommendation.items.map((recItem) => (
-                  <Card key={recItem.id} className="bg-gray-50">
+                  <Card key={recItem.id} className={`${!recItem.item.erpCode ? 'bg-yellow-50 border-yellow-200' : 'bg-gray-50'}`}>
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <h4 className="font-medium text-gray-900">{recItem.item.description}</h4>
+                          <div className="flex items-center gap-2 mb-1">
+                            <h4 className="font-medium text-gray-900">{recItem.item.description}</h4>
+                            {!recItem.item.erpCode && (
+                              <Badge variant="outline" className="bg-yellow-100 text-yellow-800 text-xs">
+                                Precisa Código ERP
+                              </Badge>
+                            )}
+                          </div>
                           <p className="text-sm text-gray-600">
                             {recItem.item.criticality === "alta" ? "Alta" : 
                              recItem.item.criticality === "media" ? "Média" : "Baixa"} • {" "}
                             {recItem.item.status === "em_uso" ? "Em uso" : recItem.item.status}
                           </p>
+                          {recItem.item.erpCode && (
+                            <p className="text-sm text-green-600 font-medium">
+                              Código ERP: {recItem.item.erpCode}
+                            </p>
+                          )}
                         </div>
                         <div className="text-right">
                           <p className="text-sm text-gray-600">Quantidade sugerida</p>

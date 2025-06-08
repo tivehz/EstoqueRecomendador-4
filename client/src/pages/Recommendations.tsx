@@ -237,6 +237,26 @@ export default function Recommendations() {
                       <div>
                         <p className="font-medium text-gray-900">#{recommendation.id}</p>
                         <p className="text-sm text-gray-600">{recommendation.name}</p>
+                        {(() => {
+                          const itemsWithoutErp = recommendation.items.filter(item => !item.item.erpCode).length;
+                          return itemsWithoutErp > 0 ? (
+                            <div className="flex items-center gap-1 mt-1">
+                              <div className="h-3 w-3 rounded-full bg-yellow-400 flex items-center justify-center">
+                                <span className="text-white text-xs font-bold">!</span>
+                              </div>
+                              <span className="text-xs text-yellow-600 font-medium">
+                                {itemsWithoutErp} item(ns) precisam código ERP
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1 mt-1">
+                              <CheckCircle className="h-3 w-3 text-green-500" />
+                              <span className="text-xs text-green-600 font-medium">
+                                Todos os códigos ERP definidos
+                              </span>
+                            </div>
+                          );
+                        })()}
                       </div>
                     </td>
                     <td className="py-4 px-6">

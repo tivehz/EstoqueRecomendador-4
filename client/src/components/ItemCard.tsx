@@ -115,6 +115,23 @@ export default function ItemCard({ item, onSelect, selected, onViewDetails }: It
           </div>
         </div>
 
+        {/* ERP Code Status */}
+        <div className="mb-4">
+          {item.erpCode ? (
+            <div className="flex items-center gap-2 text-sm">
+              <CheckCircle className="h-4 w-4 text-green-500" />
+              <span className="text-green-600 font-medium">Código ERP: {item.erpCode}</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 text-sm">
+              <div className="h-4 w-4 rounded-full bg-yellow-400 flex items-center justify-center">
+                <span className="text-white text-xs font-bold">!</span>
+              </div>
+              <span className="text-yellow-600 font-medium">Código ERP necessário</span>
+            </div>
+          )}
+        </div>
+
         <div className="flex space-x-2">
           <Button
             variant="outline"

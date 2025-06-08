@@ -276,13 +276,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const itemData = [
           (index + 1).toString(),
           recItem.item.description.substring(0, 20),
-          recItem.item.commercialReference || 'Exemplo',
-          'Sobressalente',
+          recItem.item.commercialReference || '',
+          recItem.item.materialType || 'Sobressalente',
           recItem.suggestedQuantity.toString(),
           recItem.item.minQuantity?.toString() || '1',
           recItem.item.maxQuantity?.toString() || '2',
-          recItem.item.code || 'PK0001',
-          'Média'
+          recItem.item.erpCode || 'Pendente',
+          recItem.item.criticality || 'Média'
         ];
 
         itemData.forEach((data, i) => {
