@@ -110,13 +110,20 @@ export default function PDFViewer({ recommendationId, onClose }: PDFViewerProps)
         {/* PDF Viewer */}
         <div className="w-full h-[70vh] border border-gray-300">
           {pdfUrl ? (
-            <iframe
-              src={pdfUrl}
+            <object
+              data={pdfUrl}
+              type="application/pdf"
               width="100%"
               height="100%"
-              style={{ border: 'none' }}
-              title={`PDF Recomendação ${recommendationId}`}
-            />
+            >
+              <div className="flex flex-col items-center justify-center h-full space-y-4">
+                <p className="text-gray-600">Seu navegador não suporta visualização inline de PDF.</p>
+                <Button onClick={handleDownload}>
+                  <Download className="mr-2 h-4 w-4" />
+                  Baixar PDF
+                </Button>
+              </div>
+            </object>
           ) : (
             <div className="flex items-center justify-center h-full">
               <p className="text-gray-600">Carregando PDF...</p>
