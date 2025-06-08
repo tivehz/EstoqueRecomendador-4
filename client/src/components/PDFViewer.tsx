@@ -21,9 +21,24 @@ export default function PDFViewer({ recommendationId, onClose }: PDFViewerProps)
   useEffect(() => {
     const generatePDF = async () => {
       try {
-        // Add cache busting parameter to ensure fresh data
+        // Clean up previous PDF URL
+        if (pdfUrl) {
+          window.URL.revokeObjectURL(pdfUrl);
+          setPdfUrl(null);
+        }
+
+        // Force fresh data with multiple cache busting strategies
         const timestamp = new Date().getTime();
-        const response = await fetch(`/api/recommendations/${recommendationId}/pdf?t=${timestamp}`);
+        const randomId = Math.random().toString(36).substring(7);
+        const response = await fetch(`/api/recommendations/${recommendationId}/pdf?t=${timestamp}&r=${randomId}&nocache=${Date.now()}`, {
+          cache: 'no-cache',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0'
+          }
+        });
+        
         if (response.ok) {
           const blob = await response.blob();
           const url = window.URL.createObjectURL(blob);

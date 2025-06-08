@@ -194,6 +194,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/recommendations/:id/pdf", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      
+      // Set headers to prevent caching
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      
       const recommendation = await storage.getRecommendation(id);
       
       if (!recommendation) {
