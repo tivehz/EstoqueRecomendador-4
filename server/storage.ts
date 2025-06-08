@@ -23,7 +23,7 @@ export interface IStorage {
   createRecommendation(recommendation: InsertRecommendation, items: InsertRecommendationItem[]): Promise<RecommendationWithItems>;
   updateRecommendation(id: number, recommendation: Partial<InsertRecommendation>): Promise<Recommendation>;
   approveRecommendation(id: number, approverId: string): Promise<Recommendation>;
-  rejectRecommendation(id: number, approverId: string): Promise<Recommendation>;
+  rejectRecommendation(id: number, approverId: string, rejectionReason?: string): Promise<Recommendation>;
   
   // Statistics
   getStats(): Promise<{
@@ -230,12 +230,13 @@ export class DatabaseStorage implements IStorage {
     return recommendation;
   }
 
-  async rejectRecommendation(id: number, approverId: string): Promise<Recommendation> {
+  async rejectRecommendation(id: number, approverId: string, rejectionReason?: string): Promise<Recommendation> {
     const [recommendation] = await db
       .update(recommendations)
       .set({
         status: "rejected",
         approverId,
+        rejectionReason,
         approvedAt: new Date(),
       })
       .where(eq(recommendations.id, id))

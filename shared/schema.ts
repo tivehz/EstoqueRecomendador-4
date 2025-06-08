@@ -41,6 +41,7 @@ export const recommendations = pgTable("recommendations", {
   status: text("status").notNull().default("pending"),
   requesterId: text("requester_id").notNull(),
   approverId: text("approver_id"),
+  rejectionReason: text("rejection_reason"),
   attachments: text("attachments").array(),
   createdAt: timestamp("created_at").defaultNow(),
   approvedAt: timestamp("approved_at"),
