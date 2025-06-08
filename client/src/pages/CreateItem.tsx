@@ -1,11 +1,10 @@
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Upload, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -17,7 +16,6 @@ import type { InsertItem } from "@shared/schema";
 
 export default function CreateItem() {
   const [, setLocation] = useLocation();
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -36,22 +34,8 @@ export default function CreateItem() {
   });
 
   const createItemMutation = useMutation({
-    mutationFn: async (data: InsertItem & { photo?: File }) => {
-      const formData = new FormData();
-      
-      // Append all form fields
-      Object.entries(data).forEach(([key, value]) => {
-        if (key !== 'photo' && value !== undefined) {
-          formData.append(key, value.toString());
-        }
-      });
-
-      // Append photo if selected
-      if (selectedFile) {
-        formData.append('photo', selectedFile);
-      }
-
-      return apiRequest("POST", "/api/items", formData);
+    mutationFn: async (data: InsertItem) => {
+      return apiRequest("POST", "/api/items", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/items"] });

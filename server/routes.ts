@@ -3,16 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertItemSchema, insertRecommendationSchema } from "@shared/schema";
 import { z } from "zod";
-import multer from "multer";
-import path from "path";
-import fs from "fs";
 import PDFDocument from "pdfkit";
-
-// Configure multer for file uploads
-const upload = multer({ 
-  dest: 'uploads/',
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
-});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Items routes
@@ -51,19 +42,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/items/:id", upload.single('photo'), async (req, res) => {
+  app.put("/api/items/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const parsedData = insertItemSchema.partial().parse(req.body);
-      
-      // Handle file upload
-      if (req.file) {
-        const fileName = `${Date.now()}-${req.file.originalname}`;
-        const filePath = path.join('uploads', fileName);
-        fs.renameSync(req.file.path, filePath);
-        parsedData.photoUrl = `/uploads/${fileName}`;
-      }
-
       const item = await storage.updateItem(id, parsedData);
       res.json(item);
     } catch (error) {
@@ -107,25 +89,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/recommendations", upload.array('attachments'), async (req, res) => {
+  app.post("/api/recommendations", async (req, res) => {
     try {
       const { items, ...recommendationData } = req.body;
       const parsedRecommendation = insertRecommendationSchema.parse(recommendationData);
-      const parsedItems = JSON.parse(items || "[]");
-
-      // Handle file uploads
-      let attachments: string[] = [];
-      if (req.files && Array.isArray(req.files)) {
-        attachments = req.files.map(file => {
-          const fileName = `${Date.now()}-${file.originalname}`;
-          const filePath = path.join('uploads', fileName);
-          fs.renameSync(file.path, filePath);
-          return `/uploads/${fileName}`;
-        });
-      }
+      const parsedItems = items || [];
 
       const recommendation = await storage.createRecommendation(
-        { ...parsedRecommendation, attachments },
+        parsedRecommendation,
         parsedItems
       );
       
@@ -246,15 +217,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Serve uploaded files
-  app.use('/uploads', (req, res, next) => {
-    const filePath = path.join(process.cwd(), 'uploads', req.path);
-    if (fs.existsSync(filePath)) {
-      res.sendFile(filePath);
-    } else {
-      res.status(404).json({ message: "File not found" });
-    }
-  });
+  // File upload functionality has been removed for better performance
 
   const httpServer = createServer(app);
   return httpServer;
