@@ -266,8 +266,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Items table
       y += 50;
-      const itemHeaders = ['ITEM', 'DESCRIÇÃO DO MATERIAL', 'REFERÊNCIA', 'FABRICANTE', 'QUANT', 'QTD MIN', 'QTD MAX', 'Nº ESTOQUE', 'OBS'];
-      const itemWidths = [40, 120, 80, 80, 50, 50, 50, 60, 60];
+      const itemHeaders = ['ITEM', 'Nº ESTOQUE', 'DESCRIÇÃO DO MATERIAL', 'REFERÊNCIA', 'FABRICANTE', 'QUANT', 'QTD MIN', 'QTD MAX', 'OBS'];
+      const itemWidths = [40, 80, 100, 70, 70, 50, 50, 50, 80];
       x = 50;
 
       // Items header
@@ -307,26 +307,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
             case 0: // ITEM
               textToRender = (index + 1).toString();
               break;
-            case 1: // DESCRIÇÃO DO MATERIAL
+            case 1: // Nº ESTOQUE - MOVED TO POSITION 1
+              textToRender = recItem.item.erpCode || 'Pendente';
+              break;
+            case 2: // DESCRIÇÃO DO MATERIAL
               textToRender = recItem.item.description.substring(0, 20);
               break;
-            case 2: // REFERÊNCIA
+            case 3: // REFERÊNCIA
               textToRender = recItem.item.commercialReference || '';
               break;
-            case 3: // FABRICANTE
+            case 4: // FABRICANTE
               textToRender = recItem.item.materialType || 'equipamento';
               break;
-            case 4: // QUANT
+            case 5: // QUANT
               textToRender = recItem.suggestedQuantity.toString();
               break;
-            case 5: // QTD MIN
+            case 6: // QTD MIN
               textToRender = recItem.item.minQuantity?.toString() || '1';
               break;
-            case 6: // QTD MAX
+            case 7: // QTD MAX
               textToRender = recItem.item.maxQuantity?.toString() || '2';
-              break;
-            case 7: // Nº ESTOQUE - CRITICAL COLUMN
-              textToRender = recItem.item.erpCode || 'Pendente';
               break;
             case 8: // OBS
               textToRender = recItem.item.criticality || 'Média';
