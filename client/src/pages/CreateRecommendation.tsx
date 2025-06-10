@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Plus, Package, X, Send } from "lucide-react";
+import { ArrowLeft, Plus, Package, X, Send, Search, Filter } from "lucide-react";
 import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -26,6 +26,9 @@ export default function CreateRecommendation() {
   const [, setLocation] = useLocation();
   const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
   const [showItemSelection, setShowItemSelection] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [materialTypeFilter, setMaterialTypeFilter] = useState("");
+  const [criticalityFilter, setCriticalityFilter] = useState("");
   const { data: items = [] } = useItems();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -111,9 +114,46 @@ export default function CreateRecommendation() {
     ));
   };
 
-  const availableItems = items.filter(item => 
-    !selectedItems.find(si => si.item.id === item.id)
-  );
+  const availableItems = items.filter(item => {
+    // Exclude already selected items
+    if (selectedItems.find(si => si.item.id === item.id)) {
+      return false;
+    }
+
+    // Apply search filter
+    const matchesSearch = !searchTerm || 
+      item.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.erpCode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.commercialReference?.toLowerCase().includes(searchTerm.toLowerCase());
+
+    // Apply material type filter
+    const matchesMaterialType = !materialTypeFilter || 
+      materialTypeFilter === "all" || 
+      item.materialType.toLowerCase().includes(materialTypeFilter.toLowerCase());
+
+    // Apply criticality filter
+    const matchesCriticality = !criticalityFilter || 
+      criticalityFilter === "all" || 
+      item.criticality === criticalityFilter;
+
+    return matchesSearch && matchesMaterialType && matchesCriticality;
+  });
+
+  // Get unique material types and criticality levels for filters
+  const materialTypesSet = new Set<string>();
+  items.forEach(item => {
+    if (item.materialType) {
+      materialTypesSet.add(item.materialType);
+    }
+  });
+  const uniqueMaterialTypes = Array.from(materialTypesSet);
+  const criticalityLevels = [
+    { value: "baixa", label: "Baixa" },
+    { value: "media", label: "Média" },
+    { value: "alta", label: "Alta" },
+    { value: "critica", label: "Crítica" }
+  ];
 
   return (
     <div className="space-y-6">
@@ -220,33 +260,154 @@ export default function CreateRecommendation() {
               {showItemSelection && (
                 <Card className="border-dashed">
                   <CardContent className="p-4">
-                    <h4 className="font-medium mb-3">Selecionar Itens</h4>
-                    <div className="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto">
-                      {availableItems.map((item) => (
-                        <div
-                          key={item.id}
-                          className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"
-                          onClick={() => addItem(item)}
-                        >
-                          <div className="flex items-center space-x-3">
-                            <Package className="h-4 w-4 text-gray-500" />
-                            <div>
-                              <p className="font-medium">{item.description}</p>
-                              <p className="text-sm text-gray-500">
-                                {item.code} • {item.unitOfMeasure}
-                              </p>
-                            </div>
-                          </div>
-                          <Button size="sm" variant="outline">
-                            Adicionar
-                          </Button>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-medium">Selecionar Itens</h4>
+                        <div className="flex items-center space-x-2 text-sm text-gray-500">
+                          <Filter className="h-4 w-4" />
+                          <span>{availableItems.length} item(s) disponível(is)</span>
                         </div>
-                      ))}
-                      {availableItems.length === 0 && (
-                        <p className="text-center text-gray-500 py-4">
-                          Todos os itens foram selecionados
-                        </p>
-                      )}
+                      </div>
+
+                      {/* Search and Filters */}
+                      <div className="space-y-3">
+                        <div className="relative">
+                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                          <Input
+                            placeholder="Buscar por descrição, código, código ERP..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="pl-10"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <Label className="text-xs text-gray-600">Tipo de Material</Label>
+                            <Select value={materialTypeFilter} onValueChange={setMaterialTypeFilter}>
+                              <SelectTrigger className="h-8">
+                                <SelectValue placeholder="Todos os tipos" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="">Todos os tipos</SelectItem>
+                                {uniqueMaterialTypes.map((type) => (
+                                  <SelectItem key={type} value={type}>
+                                    {type}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="space-y-1">
+                            <Label className="text-xs text-gray-600">Criticidade</Label>
+                            <Select value={criticalityFilter} onValueChange={setCriticalityFilter}>
+                              <SelectTrigger className="h-8">
+                                <SelectValue placeholder="Todas as criticidades" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="">Todas as criticidades</SelectItem>
+                                {criticalityLevels.map((level) => (
+                                  <SelectItem key={level.value} value={level.value}>
+                                    {level.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+
+                        {(searchTerm || materialTypeFilter || criticalityFilter) && (
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-2 text-sm text-gray-600">
+                              <span>Filtros ativos:</span>
+                              {searchTerm && (
+                                <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                                  "{searchTerm}"
+                                </span>
+                              )}
+                              {materialTypeFilter && (
+                                <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
+                                  {materialTypeFilter}
+                                </span>
+                              )}
+                              {criticalityFilter && (
+                                <span className="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs">
+                                  {criticalityLevels.find(l => l.value === criticalityFilter)?.label}
+                                </span>
+                              )}
+                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setSearchTerm("");
+                                setMaterialTypeFilter("");
+                                setCriticalityFilter("");
+                              }}
+                              className="text-xs"
+                            >
+                              Limpar filtros
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Items List */}
+                      <div className="grid grid-cols-1 gap-2 max-h-80 overflow-y-auto border rounded-lg p-2">
+                        {availableItems.map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+                            onClick={() => addItem(item)}
+                          >
+                            <div className="flex items-center space-x-3 flex-1">
+                              <Package className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                              <div className="flex-1 min-w-0">
+                                <p className="font-medium truncate">{item.description}</p>
+                                <div className="flex items-center space-x-2 text-sm text-gray-500">
+                                  <span>{item.code || item.erpCode || "Sem código"}</span>
+                                  <span>•</span>
+                                  <span>{item.unitOfMeasure}</span>
+                                  <span>•</span>
+                                  <span className={`px-1.5 py-0.5 rounded text-xs ${
+                                    item.criticality === 'critica' ? 'bg-red-100 text-red-700' :
+                                    item.criticality === 'alta' ? 'bg-orange-100 text-orange-700' :
+                                    item.criticality === 'media' ? 'bg-yellow-100 text-yellow-700' :
+                                    'bg-green-100 text-green-700'
+                                  }`}>
+                                    {item.criticality === 'critica' ? 'Crítica' :
+                                     item.criticality === 'alta' ? 'Alta' :
+                                     item.criticality === 'media' ? 'Média' : 'Baixa'}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-gray-400 truncate">{item.materialType}</p>
+                              </div>
+                            </div>
+                            <Button size="sm" variant="outline" className="flex-shrink-0">
+                              <Plus className="h-3 w-3 mr-1" />
+                              Adicionar
+                            </Button>
+                          </div>
+                        ))}
+                        {availableItems.length === 0 && (
+                          <div className="text-center text-gray-500 py-8">
+                            {items.length === selectedItems.length ? (
+                              <div>
+                                <Package className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                                <p>Todos os itens foram selecionados</p>
+                              </div>
+                            ) : (
+                              <div>
+                                <Search className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                                <p>Nenhum item encontrado</p>
+                                <p className="text-sm">Tente ajustar os filtros de busca</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
