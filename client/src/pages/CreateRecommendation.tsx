@@ -130,11 +130,13 @@ export default function CreateRecommendation() {
     // Apply material type filter
     const matchesMaterialType = !materialTypeFilter || 
       materialTypeFilter === "all" || 
+      materialTypeFilter === "" ||
       item.materialType.toLowerCase().includes(materialTypeFilter.toLowerCase());
 
     // Apply criticality filter
     const matchesCriticality = !criticalityFilter || 
       criticalityFilter === "all" || 
+      criticalityFilter === "" ||
       item.criticality === criticalityFilter;
 
     return matchesSearch && matchesMaterialType && matchesCriticality;
@@ -289,7 +291,7 @@ export default function CreateRecommendation() {
                                 <SelectValue placeholder="Todos os tipos" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="">Todos os tipos</SelectItem>
+                                <SelectItem value="all">Todos os tipos</SelectItem>
                                 {uniqueMaterialTypes.map((type) => (
                                   <SelectItem key={type} value={type}>
                                     {type}
@@ -306,7 +308,7 @@ export default function CreateRecommendation() {
                                 <SelectValue placeholder="Todas as criticidades" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="">Todas as criticidades</SelectItem>
+                                <SelectItem value="all">Todas as criticidades</SelectItem>
                                 {criticalityLevels.map((level) => (
                                   <SelectItem key={level.value} value={level.value}>
                                     {level.label}
@@ -317,7 +319,7 @@ export default function CreateRecommendation() {
                           </div>
                         </div>
 
-                        {(searchTerm || materialTypeFilter || criticalityFilter) && (
+                        {(searchTerm || (materialTypeFilter && materialTypeFilter !== "all") || (criticalityFilter && criticalityFilter !== "all")) && (
                           <div className="flex items-center justify-between">
                             <div className="flex items-center space-x-2 text-sm text-gray-600">
                               <span>Filtros ativos:</span>
@@ -326,12 +328,12 @@ export default function CreateRecommendation() {
                                   "{searchTerm}"
                                 </span>
                               )}
-                              {materialTypeFilter && (
+                              {materialTypeFilter && materialTypeFilter !== "all" && (
                                 <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
                                   {materialTypeFilter}
                                 </span>
                               )}
-                              {criticalityFilter && (
+                              {criticalityFilter && criticalityFilter !== "all" && (
                                 <span className="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs">
                                   {criticalityLevels.find(l => l.value === criticalityFilter)?.label}
                                 </span>
@@ -343,8 +345,8 @@ export default function CreateRecommendation() {
                               size="sm"
                               onClick={() => {
                                 setSearchTerm("");
-                                setMaterialTypeFilter("");
-                                setCriticalityFilter("");
+                                setMaterialTypeFilter("all");
+                                setCriticalityFilter("all");
                               }}
                               className="text-xs"
                             >
