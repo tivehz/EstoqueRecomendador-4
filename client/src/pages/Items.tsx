@@ -54,6 +54,12 @@ export default function Items() {
               Novo Item
             </Button>
           </Link>
+          <Link href="/bulk-create-items">
+            <Button variant="outline" className="text-stock-blue border-stock-blue hover:bg-stock-blue-light">
+              <Package className="mr-2 h-4 w-4" />
+              Cadastro em Lote
+            </Button>
+          </Link>
           <Link href="/create-recommendation">
             <Button variant="outline" className="text-stock-blue border-stock-blue hover:bg-stock-blue-light">
               <FileText className="mr-2 h-4 w-4" />
