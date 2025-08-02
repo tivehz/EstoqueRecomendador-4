@@ -60,12 +60,12 @@ export default function Layout({ children }: LayoutProps) {
                   Recomendações
                 </Link>
                 <Link 
-                  href="/email-settings"
+                  href="/email-test"
                   className={`px-3 py-2 text-sm font-medium transition-colors ${
-                    isActive("/email-settings") ? "text-white" : "text-white/80 hover:text-white"
+                    isActive("/email-test") ? "text-white" : "text-white/80 hover:text-white"
                   }`}
                 >
-                  Email
+                  Teste Email
                 </Link>
               </div>
             </div>

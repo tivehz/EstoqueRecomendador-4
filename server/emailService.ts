@@ -19,7 +19,7 @@ interface EmailData {
 
 export class EmailService {
   private static defaultFrom: EmailRecipient = {
-    email: 'noreply@itfchemical.com',
+    email: 'noreply@brevo.com',
     name: 'ITF Chemical - Sistema de Estoque'
   };
 
@@ -30,6 +30,8 @@ export class EmailService {
         return false;
       }
 
+      console.log('Preparando email para:', data.to.map(r => r.email).join(', '));
+
       const sendSmtpEmail = new brevo.SendSmtpEmail();
       sendSmtpEmail.to = data.to;
       sendSmtpEmail.subject = data.subject;
@@ -37,11 +39,25 @@ export class EmailService {
       sendSmtpEmail.textContent = data.textContent || data.htmlContent.replace(/<[^>]*>/g, '');
       sendSmtpEmail.sender = data.from || this.defaultFrom;
 
+      console.log('Dados do email:', {
+        to: sendSmtpEmail.to,
+        subject: sendSmtpEmail.subject,
+        sender: sendSmtpEmail.sender
+      });
+
       const result = await apiInstance.sendTransacEmail(sendSmtpEmail);
-      console.log('Email enviado com sucesso:', result.body?.messageId);
+      console.log('Email enviado com sucesso:', {
+        messageId: result.body?.messageId,
+        statusCode: result.response?.statusCode
+      });
       return true;
-    } catch (error) {
-      console.error('Erro ao enviar email:', error);
+    } catch (error: any) {
+      console.error('Erro detalhado ao enviar email:', {
+        message: error.message,
+        status: error.status,
+        body: error.body,
+        response: error.response?.text
+      });
       return false;
     }
   }

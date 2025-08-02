@@ -17,16 +17,15 @@ export default function EmailSettings() {
 
   // Estado dos emails dos gestores
   const [managerEmails, setManagerEmails] = useState([
-    "gestor@itfchemical.com",
-    "aprovacao@itfchemical.com"
+    "teste1@gmail.com",
+    "teste2@hotmail.com"
   ]);
   const [newManagerEmail, setNewManagerEmail] = useState("");
 
   // Estado dos emails da equipe de compras
   const [purchaseEmails, setPurchaseEmails] = useState([
-    "compras@itfchemical.com",
-    "suprimentos@itfchemical.com",
-    "compradora@itfchemical.com"
+    "compras.teste@gmail.com",
+    "suprimentos.teste@outlook.com"
   ]);
   const [newPurchaseEmail, setNewPurchaseEmail] = useState("");
 
@@ -190,26 +189,31 @@ export default function EmailSettings() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex gap-4">
-            <div className="flex-1">
-              <Label htmlFor="testEmail">Email para teste</Label>
-              <Input
-                id="testEmail"
-                type="email"
-                placeholder="seu@email.com"
-                value={testEmail}
-                onChange={(e) => setTestEmail(e.target.value)}
-              />
-            </div>
-            <div className="flex items-end">
-              <Button 
-                onClick={handleTestSingleEmail}
-                disabled={isTestingSingleEmail}
-                className="bg-blue-600 hover:bg-blue-700"
-              >
-                {isTestingSingleEmail ? "Enviando..." : "Testar Email"}
-                <Send className="ml-2 h-4 w-4" />
-              </Button>
+          <div className="space-y-2">
+            <p className="text-sm text-amber-600 bg-amber-50 p-2 rounded">
+              <strong>Importante:</strong> Use um email real que você possa verificar. Verifique também a pasta de spam.
+            </p>
+            <div className="flex gap-4">
+              <div className="flex-1">
+                <Label htmlFor="testEmail">Email para teste</Label>
+                <Input
+                  id="testEmail"
+                  type="email"
+                  placeholder="seu.email@gmail.com"
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
+                />
+              </div>
+              <div className="flex items-end">
+                <Button 
+                  onClick={handleTestSingleEmail}
+                  disabled={isTestingSingleEmail}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  {isTestingSingleEmail ? "Enviando..." : "Testar Email"}
+                  <Send className="ml-2 h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
         </CardContent>
