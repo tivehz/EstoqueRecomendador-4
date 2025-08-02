@@ -251,18 +251,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       
+      // Set headers to prevent caching
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      
       const recommendation = await storage.getRecommendation(id);
       
       if (!recommendation) {
         return res.status(404).json({ message: "Recommendation not found" });
       }
 
-      // Set headers to prevent caching
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
-      res.setHeader('Expires', '0');
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `inline; filename="recomendacao-${id}.pdf"`);
+
 
       // Create PDF with landscape layout for better table display
       const doc = new PDFDocument({ 
@@ -270,16 +270,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         size: 'A4',
         layout: 'landscape'
       });
-
-      // Handle PDF stream errors
-      doc.on('error', (err) => {
-        console.error('PDF document error:', err);
-        if (!res.headersSent) {
-          res.status(500).json({ message: "Failed to generate PDF" });
-        }
-      });
-
-      // Pipe to response only after headers are set
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="recomendacao-${id}.pdf"`);
+      
       doc.pipe(res);
 
       // Define ITF Chemical colors (matching the PNG)
@@ -298,47 +291,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       doc.fillColor('#FFF8F5').rect(30, y, 782, 70).fill();
       doc.strokeColor('#E5E5E5').rect(30, y, 782, 70).stroke();
       
-      // ITF Logo area - load the actual PNG image
-      import fs from 'fs';
-      import path from 'path';
-      const logoPath = path.join(process.cwd(), 'server/assets/itf-logo.png');
+      // ITF Logo area - use the standard box design as shown in the reference
+      doc.fillColor('#FFFFFF').rect(40, y + 10, 120, 50).fill();
+      doc.strokeColor(itfOrange).lineWidth(2).rect(40, y + 10, 120, 50).stroke();
       
-      try {
-        if (fs.existsSync(logoPath)) {
-          // Use the actual ITF Chemical logo PNG
-          doc.image(logoPath, 40, y + 10, { 
-            width: 150, 
-            height: 50,
-            fit: [150, 50],
-            valign: 'center'
-          });
-        } else {
-          // Fallback design if image not found
-          doc.fillColor('#FFFFFF').rect(40, y + 10, 150, 50).fill();
-          doc.strokeColor(itfOrange).lineWidth(2).rect(40, y + 10, 150, 50).stroke();
-          doc.fillColor(itfOrange).fontSize(10).font('Helvetica-Bold');
-          doc.text('ITF CHEMICAL', 50, y + 20);
-          doc.fontSize(7).font('Helvetica');
-          doc.text('TALFARMACO® GROUP', 50, y + 35);
-        }
-      } catch (error) {
-        console.log('Error loading logo:', error);
-        // Fallback design
-        doc.fillColor('#FFFFFF').rect(40, y + 10, 150, 50).fill();
-        doc.strokeColor(itfOrange).lineWidth(2).rect(40, y + 10, 150, 50).stroke();
-        doc.fillColor(itfOrange).fontSize(10).font('Helvetica-Bold');
-        doc.text('ITF CHEMICAL', 50, y + 20);
-        doc.fontSize(7).font('Helvetica');
-        doc.text('TALFARMACO® GROUP', 50, y + 35);
-      }
+      // Logo text matching the reference design
+      doc.fillColor(itfOrange).fontSize(10).font('Helvetica-Bold');
+      doc.text('ITF CHEMICAL', 50, y + 20);
+      doc.fontSize(7).font('Helvetica');
+      doc.text('TALFARMACO® GROUP', 50, y + 35);
       
-      // Company info with ITF branding (adjusted for larger logo)
+      // Company info with ITF branding  
       doc.fillColor(itfBlack).fontSize(18).font('Helvetica-Bold');
-      doc.text('ITF CHEMICAL', 210, y + 8);
+      doc.text('ITF CHEMICAL', 180, y + 8);
       doc.fillColor(itfOrange).fontSize(12).font('Helvetica-Bold');
-      doc.text('RECOMENDAÇÃO DE ESTOQUE', 210, y + 30);
+      doc.text('RECOMENDAÇÃO DE ESTOQUE', 180, y + 30);
       doc.fillColor(itfBlack).fontSize(12).font('Helvetica-Bold');
-      doc.text(`Nº ${recommendation.id}`, 210, y + 48);
+      doc.text(`Nº ${recommendation.id}`, 180, y + 48);
       
       // Date and status info with ITF styling
       doc.fillColor(itfBlack).fontSize(9).font('Helvetica-Bold');
@@ -558,10 +527,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       doc.end();
     } catch (error) {
-      console.error('PDF generation error:', error);
-      if (!res.headersSent) {
-        res.status(500).json({ message: "Failed to generate PDF" });
-      }
+      res.status(500).json({ message: "Failed to generate PDF" });
     }
   });
 
