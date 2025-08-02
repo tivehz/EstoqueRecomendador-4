@@ -291,24 +291,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
       doc.fillColor('#FFF8F5').rect(30, y, 782, 70).fill();
       doc.strokeColor('#E5E5E5').rect(30, y, 782, 70).stroke();
       
-      // ITF Logo area with correct branding
-      doc.fillColor(itfOrange).rect(40, y + 10, 100, 50).fill();
-      doc.strokeColor(itfBlack).rect(40, y + 10, 100, 50).stroke();
+      // ITF Logo area with actual PNG image
+      try {
+        const fs = require('fs');
+        const path = require('path');
+        const logoPath = path.join(process.cwd(), 'server/assets/itf-logo.png');
+        
+        if (fs.existsSync(logoPath)) {
+          // Use the actual ITF Chemical logo
+          doc.image(logoPath, 40, y + 10, { width: 120, height: 50 });
+        } else {
+          // Fallback to styled logo area if image not found
+          doc.fillColor('#FFFFFF').rect(40, y + 10, 120, 50).fill();
+          doc.strokeColor(itfOrange).lineWidth(2).rect(40, y + 10, 120, 50).stroke();
+          doc.fillColor(itfOrange).fontSize(11).font('Helvetica-Bold');
+          doc.text('ITF CHEMICAL', 50, y + 25);
+          doc.fontSize(8).font('Helvetica');
+          doc.text('TALFARMACO® GROUP', 50, y + 40);
+        }
+      } catch (error) {
+        // Fallback logo design
+        doc.fillColor('#FFFFFF').rect(40, y + 10, 120, 50).fill();
+        doc.strokeColor(itfOrange).lineWidth(2).rect(40, y + 10, 120, 50).stroke();
+        doc.fillColor(itfOrange).fontSize(11).font('Helvetica-Bold');
+        doc.text('ITF CHEMICAL', 50, y + 25);
+        doc.fontSize(8).font('Helvetica');
+        doc.text('TALFARMACO® GROUP', 50, y + 40);
+      }
       
-      // ITF Chemical logo text matching the provided PNG
-      doc.fillColor('#FFFFFF').fontSize(11).font('Helvetica-Bold');
-      doc.text('ITF', 70, y + 18);
-      doc.text('CHEMICAL', 55, y + 32);
-      doc.fontSize(8).font('Helvetica');
-      doc.text('TALFARMACO® GROUP', 50, y + 46);
-      
-      // Company info with ITF branding
+      // Company info with ITF branding  
       doc.fillColor(itfBlack).fontSize(18).font('Helvetica-Bold');
-      doc.text('ITF CHEMICAL', 160, y + 8);
+      doc.text('ITF CHEMICAL', 180, y + 8);
       doc.fillColor(itfOrange).fontSize(12).font('Helvetica-Bold');
-      doc.text('RECOMENDAÇÃO DE ESTOQUE', 160, y + 30);
+      doc.text('RECOMENDAÇÃO DE ESTOQUE', 180, y + 30);
       doc.fillColor(itfBlack).fontSize(12).font('Helvetica-Bold');
-      doc.text(`Nº ${recommendation.id}`, 160, y + 48);
+      doc.text(`Nº ${recommendation.id}`, 180, y + 48);
       
       // Date and status info with ITF styling
       doc.fillColor(itfBlack).fontSize(9).font('Helvetica-Bold');
