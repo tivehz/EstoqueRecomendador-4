@@ -131,30 +131,30 @@ export default function Items() {
                   type="text"
                   placeholder="Pesquisar por código, descrição ou referência..."
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => handleFilterChange('search', e.target.value)}
                   className="pl-10"
                 />
               </div>
             </div>
             <div className="flex space-x-3">
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <Select value={statusFilter} onValueChange={(value) => handleFilterChange('status', value)}>
                 <SelectTrigger className="w-48">
                   <SelectValue placeholder="Todos os Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Todos os Status</SelectItem>
+                  <SelectItem value="">Todos os Status</SelectItem>
                   <SelectItem value="em_uso">Em uso</SelectItem>
                   <SelectItem value="manutencao">Manutenção</SelectItem>
                   <SelectItem value="inativo">Inativo</SelectItem>
                 </SelectContent>
               </Select>
               
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <Select value={typeFilter} onValueChange={(value) => handleFilterChange('type', value)}>
                 <SelectTrigger className="w-48">
                   <SelectValue placeholder="Tipo de Material" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tipo de Material</SelectItem>
+                  <SelectItem value="">Tipo de Material</SelectItem>
                   <SelectItem value="sobressalente">Sobressalente</SelectItem>
                   <SelectItem value="consumivel">Consumível</SelectItem>
                   <SelectItem value="equipamento">Equipamento</SelectItem>
@@ -165,8 +165,9 @@ export default function Items() {
                 variant="outline" 
                 onClick={() => {
                   setSearchTerm("");
-                  setStatusFilter("all");
-                  setTypeFilter("all");
+                  setStatusFilter("");
+                  setTypeFilter("");
+                  setCurrentPage(1);
                 }}
               >
                 Limpar Filtros

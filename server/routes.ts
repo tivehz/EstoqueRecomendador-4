@@ -147,6 +147,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/items/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const parsedData = insertItemSchema.partial().parse(req.body);
+      const item = await storage.updateItem(id, parsedData);
+      res.json(item);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update item" });
+    }
+  });
+
   app.delete("/api/items/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);

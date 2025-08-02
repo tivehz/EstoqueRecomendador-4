@@ -55,8 +55,13 @@ export default function EditItemModal({ item, onClose }: EditItemModalProps) {
       return apiRequest("PATCH", `/api/items/${item.id}`, data);
     },
     onSuccess: () => {
+      // Invalidate all items queries to refresh the list
       queryClient.invalidateQueries({ queryKey: ["/api/items"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+      // Also invalidate the specific item query if it exists
+      if (item?.id) {
+        queryClient.invalidateQueries({ queryKey: ["/api/items", item.id] });
+      }
       toast({
         title: "Item atualizado com sucesso!",
         description: "As alterações foram salvas.",
