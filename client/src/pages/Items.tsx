@@ -28,8 +28,8 @@ export default function Items() {
     currentPage,
     itemsPerPage,
     debouncedSearch,
-    statusFilter,
-    typeFilter
+    statusFilter === 'all' ? '' : statusFilter,
+    typeFilter === 'all' ? '' : typeFilter
   );
 
   const items = itemsData?.items || [];
