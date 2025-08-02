@@ -91,6 +91,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/items/bulk-import", async (req, res) => {
+    try {
+      const { items } = req.body;
+      if (!Array.isArray(items)) {
+        return res.status(400).json({ message: "Items must be an array" });
+      }
+
+      const results = await storage.bulkCreateItems(items);
+      res.json({
+        message: `Successfully imported ${results.success} items`,
+        success: results.success,
+        errors: results.errors,
+        total: items.length
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to bulk import items" });
+    }
+  });
+
+  app.get("/api/erp-items", async (req, res) => {
+    try {
+      const fs = require("fs");
+      const path = require("path");
+      const erpItemsPath = path.join(process.cwd(), "erp_items_converted.json");
+      
+      if (!fs.existsSync(erpItemsPath)) {
+        return res.status(404).json({ message: "ERP items file not found" });
+      }
+      
+      const erpItems = JSON.parse(fs.readFileSync(erpItemsPath, 'utf8'));
+      res.json(erpItems);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to load ERP items" });
+    }
+  });
+
   app.put("/api/items/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);

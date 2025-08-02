@@ -60,6 +60,12 @@ export default function Items() {
               Cadastro em Lote
             </Button>
           </Link>
+          <Link href="/bulk-import-erp">
+            <Button variant="outline" className="text-green-600 border-green-600 hover:bg-green-50">
+              <Package className="mr-2 h-4 w-4" />
+              Importar do ERP
+            </Button>
+          </Link>
           <Link href="/create-recommendation">
             <Button variant="outline" className="text-stock-blue border-stock-blue hover:bg-stock-blue-light">
               <FileText className="mr-2 h-4 w-4" />

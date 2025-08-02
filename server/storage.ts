@@ -124,6 +124,42 @@ export class DatabaseStorage implements IStorage {
     await db.delete(items).where(eq(items.id, id));
   }
 
+  async bulkCreateItems(itemsData: any[]): Promise<{ success: number; errors: any[] }> {
+    const results = {
+      success: 0,
+      errors: [] as any[]
+    };
+
+    if (!Array.isArray(itemsData)) {
+      results.errors.push({ error: 'Invalid input: expected array of items' });
+      return results;
+    }
+
+    for (const itemData of itemsData) {
+      try {
+        // Check if item with same code already exists
+        const existingItems = await db.select().from(items).where(eq(items.code, itemData.code)).limit(1);
+        if (existingItems.length > 0) {
+          results.errors.push({
+            item: itemData,
+            error: `Item with code ${itemData.code} already exists`
+          });
+          continue;
+        }
+
+        await this.createItem(itemData);
+        results.success++;
+      } catch (error) {
+        results.errors.push({
+          item: itemData,
+          error: error instanceof Error ? error.message : 'Unknown error'
+        });
+      }
+    }
+
+    return results;
+  }
+
   async getRecommendations(): Promise<RecommendationWithItems[]> {
     const recommendationsWithItems = await db.query.recommendations.findMany({
       with: {

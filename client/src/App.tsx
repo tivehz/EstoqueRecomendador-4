@@ -9,6 +9,7 @@ import Items from "@/pages/Items";
 import Recommendations from "@/pages/Recommendations";
 import CreateItem from "@/pages/CreateItem";
 import BulkCreateItems from "@/pages/BulkCreateItems";
+import BulkImportErp from "@/pages/BulkImportErp";
 import CreateRecommendation from "@/pages/CreateRecommendation";
 import EditItem from "@/pages/EditItem";
 import EditItemCode from "@/pages/EditItemCode";
@@ -43,6 +44,7 @@ function Router() {
         <Route path="/recommendations" component={Recommendations} />
         <Route path="/create-item" component={CreateItem} />
         <Route path="/bulk-create-items" component={BulkCreateItems} />
+        <Route path="/bulk-import-erp" component={BulkImportErp} />
         <Route path="/create-recommendation" component={CreateRecommendation} />
         <Route path="/edit-item/:itemId">
           {(params) => <EditItem itemId={params.itemId} />}
