@@ -251,18 +251,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       
-      // Set headers to prevent caching
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
-      res.setHeader('Expires', '0');
-      
       const recommendation = await storage.getRecommendation(id);
       
       if (!recommendation) {
         return res.status(404).json({ message: "Recommendation not found" });
       }
 
-
+      // Set headers to prevent caching
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="recomendacao-${id}.pdf"`);
 
       // Create PDF with landscape layout for better table display
       const doc = new PDFDocument({ 
@@ -270,9 +270,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         size: 'A4',
         layout: 'landscape'
       });
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `inline; filename="recomendacao-${id}.pdf"`);
-      
+
+      // Handle PDF stream errors
+      doc.on('error', (err) => {
+        console.error('PDF document error:', err);
+        if (!res.headersSent) {
+          res.status(500).json({ message: "Failed to generate PDF" });
+        }
+      });
+
+      // Pipe to response only after headers are set
       doc.pipe(res);
 
       // Define ITF Chemical colors (matching the PNG)
@@ -292,8 +299,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       doc.strokeColor('#E5E5E5').rect(30, y, 782, 70).stroke();
       
       // ITF Logo area - load the actual PNG image
-      const fs = require('fs');
-      const path = require('path');
+      import fs from 'fs';
+      import path from 'path';
       const logoPath = path.join(process.cwd(), 'server/assets/itf-logo.png');
       
       try {
@@ -303,7 +310,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
             width: 150, 
             height: 50,
             fit: [150, 50],
-            align: 'left',
             valign: 'center'
           });
         } else {
@@ -552,7 +558,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       doc.end();
     } catch (error) {
-      res.status(500).json({ message: "Failed to generate PDF" });
+      console.error('PDF generation error:', error);
+      if (!res.headersSent) {
+        res.status(500).json({ message: "Failed to generate PDF" });
+      }
     }
   });
 
