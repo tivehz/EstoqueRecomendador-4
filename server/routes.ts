@@ -248,13 +248,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // PDF generation route
   app.get("/api/recommendations/:id/pdf", async (req, res) => {
+    let docPiped = false;
+    
     try {
       const id = parseInt(req.params.id);
-      
-      // Set headers to prevent caching
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
-      res.setHeader('Expires', '0');
       
       const recommendation = await storage.getRecommendation(id);
       
@@ -262,7 +259,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Recommendation not found" });
       }
 
-
+      // Set headers to prevent caching
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="recomendacao-${id}.pdf"`);
 
       // Create PDF with landscape layout for better table display
       const doc = new PDFDocument({ 
@@ -270,10 +272,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         size: 'A4',
         layout: 'landscape'
       });
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `inline; filename="recomendacao-${id}.pdf"`);
       
+      // Handle doc errors
+      doc.on('error', (err) => {
+        console.error('PDF generation error:', err);
+        if (!res.headersSent && !docPiped) {
+          res.status(500).json({ message: "Failed to generate PDF" });
+        }
+      });
+      
+      // Pipe the document to response
       doc.pipe(res);
+      docPiped = true;
 
       // Define ITF Chemical colors (matching the PNG)
       const itfOrange = '#E85A2B'; // Extracted from ITF Chemical logo
@@ -535,7 +545,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       doc.end();
     } catch (error) {
-      res.status(500).json({ message: "Failed to generate PDF" });
+      console.error('PDF generation error:', error);
+      // Only send error response if headers haven't been sent and doc hasn't been piped
+      if (!res.headersSent && !docPiped) {
+        res.status(500).json({ message: "Failed to generate PDF" });
+      } else {
+        // If stream is already established, just end the response
+        if (!res.destroyed) {
+          res.end();
+        }
+      }
     }
   });
 
