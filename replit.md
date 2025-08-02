@@ -9,6 +9,9 @@ A comprehensive stock recommendation system that enables efficient item manageme
 - Created ERP-specific import interface for automatic data conversion
 - Enhanced error handling for large data imports
 - Added duplicate detection to prevent data conflicts
+- **Branding Integration**: Added ITF Chemical logo to web header and PDF reports
+- **Color Standardization**: Updated all visual elements to use official ITF orange (#F47B21)
+- **PDF Layout Optimization**: Improved table alignment and text wrapping in PDF reports
 
 ## Key Technologies
 - **Frontend**: React with TypeScript, Wouter for routing

@@ -372,7 +372,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Items table with ITF styling and better description display
       const itemHeaders = ['ITEM', 'Nº ESTOQUE', 'DESCRIÇÃO DO MATERIAL', 'REFERÊNCIA', 'FABRICANTE', 'QUANT', 'QTD MIN', 'QTD MAX', 'OBS'];
-      const itemWidths = [35, 85, 180, 90, 90, 45, 45, 45, 65]; // Adjusted widths to prevent overflow
+      const itemWidths = [30, 70, 200, 80, 80, 40, 50, 50, 60]; // Optimized widths for better alignment
       x = 30;
 
       // Table header with ITF orange styling
@@ -401,11 +401,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Items data with alternating colors and full descriptions
       recommendation.items.forEach((recItem, index) => {
         x = 30;
-        const rowHeight = 35; // Increased height for better description display
+        const rowHeight = 40; // Increased height for better text display
         const bgColor = index % 2 === 0 ? '#F8F9FA' : '#FFFFFF';
         
-        // Draw row background
-        doc.fillColor(bgColor).rect(30, y, 680, rowHeight).fill();
+        // Draw row background with correct total width
+        const totalTableWidth = itemWidths.reduce((sum, width) => sum + width, 0);
+        doc.fillColor(bgColor).rect(30, y, totalTableWidth, rowHeight).fill();
         
         const itemData = [
           (index + 1).toString(),
@@ -438,13 +439,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
             doc.fillColor(itfBlack).fontSize(8).font('Helvetica');
           }
           
-          // Handle description text wrapping (fixed positioning)
-          if (i === 2 && itemData[i].length > 25) {
+          // Handle description text wrapping with strict bounds
+          if (i === 2 && itemData[i].length > 20) {
             const description = itemData[i];
-            const maxWidth = itemWidths[i] - 8;
+            const maxWidth = itemWidths[i] - 10; // More padding for safety
+            const maxLines = 2; // Limit to 2 lines to prevent overflow
             const lines = [];
             let currentLine = '';
             const words = description.split(' ');
+            
+            // Set font before measuring text width
+            doc.fontSize(8).font('Helvetica');
             
             words.forEach(word => {
               const testLine = currentLine + (currentLine ? ' ' : '') + word;
@@ -460,14 +465,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             if (currentLine) lines.push(currentLine);
             
-            // Display up to 3 lines within the cell bounds
-            lines.slice(0, 3).forEach((line, lineIndex) => {
-              doc.text(line, x + 4, y + 4 + (lineIndex * 9));
+            // Display only the first 2 lines with proper spacing
+            lines.slice(0, maxLines).forEach((line, lineIndex) => {
+              doc.text(line, x + 5, y + 6 + (lineIndex * 12));
             });
+            
+            // Add ellipsis if text was truncated
+            if (lines.length > maxLines) {
+              doc.text('...', x + 5, y + 6 + ((maxLines - 1) * 12) + 10);
+            }
           } else {
-            // Center text vertically in cell
+            // Center text vertically in cell with proper bounds
             const textY = y + (rowHeight / 2) - 4;
-            doc.text(itemData[i], x + 4, textY);
+            const maxTextWidth = itemWidths[i] - 10;
+            let displayText = itemData[i];
+            
+            // Truncate text if too long for the cell
+            if (doc.widthOfString(displayText) > maxTextWidth) {
+              while (doc.widthOfString(displayText + '...') > maxTextWidth && displayText.length > 0) {
+                displayText = displayText.slice(0, -1);
+              }
+              displayText += '...';
+            }
+            
+            doc.text(displayText, x + 5, textY);
           }
           
           x += itemWidths[i];
