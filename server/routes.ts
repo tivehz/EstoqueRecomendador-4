@@ -291,23 +291,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
       doc.fillColor('#FFF8F5').rect(30, y, 782, 70).fill();
       doc.strokeColor('#E5E5E5').rect(30, y, 782, 70).stroke();
       
-      // ITF Logo area - use the standard box design as shown in the reference
-      doc.fillColor('#FFFFFF').rect(40, y + 10, 120, 50).fill();
-      doc.strokeColor(itfOrange).lineWidth(2).rect(40, y + 10, 120, 50).stroke();
+      // ITF Logo area - load the actual PNG image
+      const fs = require('fs');
+      const path = require('path');
+      const logoPath = path.join(process.cwd(), 'server/assets/itf-logo.png');
       
-      // Logo text matching the reference design
-      doc.fillColor(itfOrange).fontSize(10).font('Helvetica-Bold');
-      doc.text('ITF CHEMICAL', 50, y + 20);
-      doc.fontSize(7).font('Helvetica');
-      doc.text('TALFARMACO® GROUP', 50, y + 35);
+      try {
+        if (fs.existsSync(logoPath)) {
+          // Use the actual ITF Chemical logo PNG
+          doc.image(logoPath, 40, y + 10, { 
+            width: 150, 
+            height: 50,
+            fit: [150, 50],
+            align: 'left',
+            valign: 'center'
+          });
+        } else {
+          // Fallback design if image not found
+          doc.fillColor('#FFFFFF').rect(40, y + 10, 150, 50).fill();
+          doc.strokeColor(itfOrange).lineWidth(2).rect(40, y + 10, 150, 50).stroke();
+          doc.fillColor(itfOrange).fontSize(10).font('Helvetica-Bold');
+          doc.text('ITF CHEMICAL', 50, y + 20);
+          doc.fontSize(7).font('Helvetica');
+          doc.text('TALFARMACO® GROUP', 50, y + 35);
+        }
+      } catch (error) {
+        console.log('Error loading logo:', error);
+        // Fallback design
+        doc.fillColor('#FFFFFF').rect(40, y + 10, 150, 50).fill();
+        doc.strokeColor(itfOrange).lineWidth(2).rect(40, y + 10, 150, 50).stroke();
+        doc.fillColor(itfOrange).fontSize(10).font('Helvetica-Bold');
+        doc.text('ITF CHEMICAL', 50, y + 20);
+        doc.fontSize(7).font('Helvetica');
+        doc.text('TALFARMACO® GROUP', 50, y + 35);
+      }
       
-      // Company info with ITF branding  
+      // Company info with ITF branding (adjusted for larger logo)
       doc.fillColor(itfBlack).fontSize(18).font('Helvetica-Bold');
-      doc.text('ITF CHEMICAL', 180, y + 8);
+      doc.text('ITF CHEMICAL', 210, y + 8);
       doc.fillColor(itfOrange).fontSize(12).font('Helvetica-Bold');
-      doc.text('RECOMENDAÇÃO DE ESTOQUE', 180, y + 30);
+      doc.text('RECOMENDAÇÃO DE ESTOQUE', 210, y + 30);
       doc.fillColor(itfBlack).fontSize(12).font('Helvetica-Bold');
-      doc.text(`Nº ${recommendation.id}`, 180, y + 48);
+      doc.text(`Nº ${recommendation.id}`, 210, y + 48);
       
       // Date and status info with ITF styling
       doc.fillColor(itfBlack).fontSize(9).font('Helvetica-Bold');
