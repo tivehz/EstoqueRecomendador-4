@@ -286,7 +286,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       docPiped = true;
 
       // Define ITF Chemical colors (matching the PNG)
-      const itfOrange = '#E85A2B'; // Extracted from ITF Chemical logo
+      const itfOrange = '#F47B21'; // Extracted from ITF Chemical logo - exact orange color
       const itfBlack = '#1A1A1A';
       const itfGray = '#666666';
       
