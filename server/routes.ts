@@ -291,53 +291,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const itfGray = '#666666';
       
       // Professional header with ITF branding
-      let y = 25;
+      let y = 20;
       
       // Top orange border
       doc.strokeColor(itfOrange).lineWidth(3).moveTo(30, y).lineTo(812, y).stroke();
-      y += 10;
+      y += 8;
       
       // Header background with subtle orange tint
-      doc.fillColor('#FFF8F5').rect(30, y, 782, 70).fill();
-      doc.strokeColor('#E5E5E5').rect(30, y, 782, 70).stroke();
+      doc.fillColor('#FFF8F5').rect(30, y, 782, 60).fill();
+      doc.strokeColor('#E5E5E5').rect(30, y, 782, 60).stroke();
       
       // ITF Logo area with PNG image
       const logoPath = path.join(process.cwd(), 'server/assets/itf-logo.png');
       
       // White background for the logo area
-      doc.fillColor('#FFFFFF').rect(40, y + 10, 120, 50).fill();
-      doc.strokeColor(itfOrange).lineWidth(1).rect(40, y + 10, 120, 50).stroke();
+      doc.fillColor('#FFFFFF').rect(40, y + 8, 120, 45).fill();
+      doc.strokeColor(itfOrange).lineWidth(1).rect(40, y + 8, 120, 45).stroke();
       
       // Load and display the ITF Chemical logo
       if (fs.existsSync(logoPath)) {
-        doc.image(logoPath, 45, y + 15, { width: 110, height: 40 });
+        doc.image(logoPath, 45, y + 12, { width: 110, height: 35 });
       } else {
         // Fallback text if image not found
         doc.fillColor(itfOrange).fontSize(10).font('Helvetica-Bold');
-        doc.text('ITF CHEMICAL', 50, y + 25);
+        doc.text('ITF CHEMICAL', 50, y + 23);
       }
       
       // Company info with ITF branding  
-      doc.fillColor(itfBlack).fontSize(18).font('Helvetica-Bold');
-      doc.text('ITF CHEMICAL', 180, y + 8);
-      doc.fillColor(itfOrange).fontSize(12).font('Helvetica-Bold');
-      doc.text('RECOMENDAÇÃO DE ESTOQUE', 180, y + 30);
-      doc.fillColor(itfBlack).fontSize(12).font('Helvetica-Bold');
-      doc.text(`Nº ${recommendation.id}`, 180, y + 48);
+      doc.fillColor(itfBlack).fontSize(16).font('Helvetica-Bold');
+      doc.text('ITF CHEMICAL', 180, y + 6);
+      doc.fillColor(itfOrange).fontSize(11).font('Helvetica-Bold');
+      doc.text('RECOMENDAÇÃO DE ESTOQUE', 180, y + 25);
+      doc.fillColor(itfBlack).fontSize(11).font('Helvetica-Bold');
+      doc.text(`Nº ${recommendation.id}`, 180, y + 42);
       
       // Date and status info with ITF styling
       doc.fillColor(itfBlack).fontSize(9).font('Helvetica-Bold');
-      doc.text('Data:', 680, y + 10);
+      doc.text('Data:', 680, y + 8);
       doc.fillColor(itfGray).fontSize(9).font('Helvetica');
-      doc.text(recommendation.createdAt?.toLocaleDateString('pt-BR') || '', 680, y + 25);
+      doc.text(recommendation.createdAt?.toLocaleDateString('pt-BR') || '', 680, y + 20);
       doc.fillColor(itfBlack).fontSize(9).font('Helvetica-Bold');
-      doc.text('Status:', 680, y + 40);
+      doc.text('Status:', 680, y + 35);
       const statusText = recommendation.status === 'approved' ? 'APROVADO' : 'PENDENTE';
       const statusColor = recommendation.status === 'approved' ? '#10B981' : itfOrange;
       doc.fillColor(statusColor).fontSize(9).font('Helvetica-Bold');
-      doc.text(statusText, 680, y + 55);
+      doc.text(statusText, 680, y + 47);
       
-      y += 85;
+      y += 70;
 
       // Info table with ITF styling
       const infoData = [
@@ -361,14 +361,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       x = 30;
       infoData.forEach((info, i) => {
         const bgColor = i % 2 === 0 ? '#F8F9FA' : '#FFFFFF';
-        doc.fillColor(bgColor).rect(x, y, colWidth, 35).fill();
-        doc.strokeColor('#E5E5E5').rect(x, y, colWidth, 35).stroke();
-        doc.fillColor(itfOrange).fontSize(9).font('Helvetica-Bold').text(info[0], x + 8, y + 5);
-        doc.fillColor(itfBlack).fontSize(10).font('Helvetica').text(info[1], x + 8, y + 20);
+        doc.fillColor(bgColor).rect(x, y, colWidth, 30).fill();
+        doc.strokeColor('#E5E5E5').rect(x, y, colWidth, 30).stroke();
+        doc.fillColor(itfOrange).fontSize(8).font('Helvetica-Bold').text(info[0], x + 8, y + 4);
+        doc.fillColor(itfBlack).fontSize(9).font('Helvetica').text(info[1], x + 8, y + 17);
         x += colWidth;
       });
       
-      y += 50;
+      y += 35;
 
       // Items table with ITF styling and better description display
       const itemHeaders = ['ITEM', 'Nº ESTOQUE', 'DESCRIÇÃO DO MATERIAL', 'REFERÊNCIA', 'FABRICANTE', 'QUANT', 'QTD MIN', 'QTD MAX', 'OBS'];
@@ -401,7 +401,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Items data with alternating colors and full descriptions
       recommendation.items.forEach((recItem, index) => {
         x = 30;
-        const rowHeight = 40; // Increased height for better text display
+        const rowHeight = 32; // Optimized height for better space usage
         const bgColor = index % 2 === 0 ? '#F8F9FA' : '#FFFFFF';
         
         // Draw row background with correct total width
@@ -516,7 +516,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Footer section with ITF styling  
-      y += 25;
+      y += 20;
       
       // Classification section with ITF branding
       const classData = [
@@ -529,48 +529,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const footerColWidth = 250;
       
       // Classification header
-      doc.fillColor(itfOrange).rect(30, y, 750, 20).fill();
-      doc.strokeColor(itfBlack).rect(30, y, 750, 20).stroke();
-      doc.fillColor('#FFFFFF').fontSize(10).font('Helvetica-Bold');
-      doc.text('CLASSIFICAÇÃO E PROCEDÊNCIA', 35, y + 6);
-      y += 20;
+      doc.fillColor(itfOrange).rect(30, y, 750, 18).fill();
+      doc.strokeColor(itfBlack).rect(30, y, 750, 18).stroke();
+      doc.fillColor('#FFFFFF').fontSize(9).font('Helvetica-Bold');
+      doc.text('CLASSIFICAÇÃO E PROCEDÊNCIA', 35, y + 5);
+      y += 18;
       
       classData.forEach((data, i) => {
-        doc.fillColor('#F8F9FA').rect(x, y, footerColWidth, 35).fill();
-        doc.strokeColor('#E5E5E5').rect(x, y, footerColWidth, 35).stroke();
-        doc.fillColor(itfOrange).fontSize(9).font('Helvetica-Bold').text(data[0], x + 8, y + 5);
-        doc.fillColor(itfBlack).fontSize(10).font('Helvetica').text(data[1], x + 8, y + 20);
+        doc.fillColor('#F8F9FA').rect(x, y, footerColWidth, 28).fill();
+        doc.strokeColor('#E5E5E5').rect(x, y, footerColWidth, 28).stroke();
+        doc.fillColor(itfOrange).fontSize(8).font('Helvetica-Bold').text(data[0], x + 8, y + 4);
+        doc.fillColor(itfBlack).fontSize(9).font('Helvetica').text(data[1], x + 8, y + 16);
         x += footerColWidth;
       });
       
-      y += 50;
+      y += 35;
       
       // Signatures section with ITF styling
-      doc.fillColor(itfOrange).rect(30, y, 750, 20).fill();
-      doc.strokeColor(itfBlack).rect(30, y, 750, 20).stroke();
-      doc.fillColor('#FFFFFF').fontSize(10).font('Helvetica-Bold');
-      doc.text('APROVAÇÕES E ASSINATURAS', 35, y + 6);
-      y += 30;
+      doc.fillColor(itfOrange).rect(30, y, 750, 18).fill();
+      doc.strokeColor(itfBlack).rect(30, y, 750, 18).stroke();
+      doc.fillColor('#FFFFFF').fontSize(9).font('Helvetica-Bold');
+      doc.text('APROVAÇÕES E ASSINATURAS', 35, y + 5);
+      y += 22;
       
       // Signature boxes
-      doc.fillColor('#F8F9FA').rect(30, y, 360, 40).fill();
-      doc.strokeColor('#E5E5E5').rect(30, y, 360, 40).stroke();
-      doc.fillColor(itfOrange).fontSize(9).font('Helvetica-Bold');
-      doc.text('SOLICITANTE:', 35, y + 5);
-      doc.fillColor(itfBlack).fontSize(9).font('Helvetica');
-      doc.text('Usuario Solicitante - ' + (recommendation.createdAt?.toLocaleDateString('pt-BR') || ''), 35, y + 20);
+      doc.fillColor('#F8F9FA').rect(30, y, 360, 32).fill();
+      doc.strokeColor('#E5E5E5').rect(30, y, 360, 32).stroke();
+      doc.fillColor(itfOrange).fontSize(8).font('Helvetica-Bold');
+      doc.text('SOLICITANTE:', 35, y + 4);
+      doc.fillColor(itfBlack).fontSize(8).font('Helvetica');
+      doc.text('Usuario Solicitante - ' + (recommendation.createdAt?.toLocaleDateString('pt-BR') || ''), 35, y + 16);
       
-      doc.fillColor('#F8F9FA').rect(420, y, 360, 40).fill();
-      doc.strokeColor('#E5E5E5').rect(420, y, 360, 40).stroke();
-      doc.fillColor(itfOrange).fontSize(9).font('Helvetica-Bold');
-      doc.text('GESTOR APROVADOR:', 425, y + 5);
+      doc.fillColor('#F8F9FA').rect(420, y, 360, 32).fill();
+      doc.strokeColor('#E5E5E5').rect(420, y, 360, 32).stroke();
+      doc.fillColor(itfOrange).fontSize(8).font('Helvetica-Bold');
+      doc.text('GESTOR APROVADOR:', 425, y + 4);
       const approverText = recommendation.status === 'approved' && recommendation.approvedAt
         ? 'Usuario Gestor - ' + new Date(recommendation.approvedAt).toLocaleDateString('pt-BR')
         : 'Usuario Gestor - __/__/____';
-      doc.fillColor(itfBlack).fontSize(9).font('Helvetica');
-      doc.text(approverText, 425, y + 20);
+      doc.fillColor(itfBlack).fontSize(8).font('Helvetica');
+      doc.text(approverText, 425, y + 16);
       
-      y += 55;
+      y += 40;
       
       // ITF branded footer
       doc.strokeColor(itfOrange).lineWidth(2).moveTo(30, y).lineTo(812, y).stroke();
