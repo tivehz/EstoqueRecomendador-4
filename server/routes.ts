@@ -275,38 +275,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       doc.pipe(res);
 
-      // Compact professional header
+      // Define ITF Chemical colors
+      const itfOrange = '#FF6B35';
+      const itfBlack = '#1A1A1A';
+      const itfGray = '#666666';
+      
+      // Professional header with ITF branding
       let y = 25;
       
-      // Top border
-      doc.strokeColor('#2563eb').lineWidth(2).moveTo(30, y).lineTo(812, y).stroke();
-      y += 15;
+      // Top orange border
+      doc.strokeColor(itfOrange).lineWidth(3).moveTo(30, y).lineTo(812, y).stroke();
+      y += 10;
       
-      // Header with logo space - more compact
-      doc.strokeColor('#000000').lineWidth(1);
+      // Header background with subtle orange tint
+      doc.fillColor('#FFF8F5').rect(30, y, 782, 70).fill();
+      doc.strokeColor('#E5E5E5').rect(30, y, 782, 70).stroke();
       
-      // Logo placeholder
-      doc.rect(30, y, 60, 45).stroke();
-      doc.fontSize(7).fillColor('#666666').text('LOGO', 55, y + 18);
-      doc.fillColor('#000000');
+      // ITF Logo area with orange accent
+      doc.fillColor(itfOrange).rect(40, y + 10, 80, 50).fill();
+      doc.strokeColor(itfBlack).rect(40, y + 10, 80, 50).stroke();
       
-      // Company info - compact
-      doc.fontSize(16).font('Helvetica-Bold').text('ITF CHEMICAL', 110, y + 5);
-      doc.fontSize(10).font('Helvetica').text('RECOMENDAÇÃO DE ESTOQUE', 110, y + 25);
-      doc.fontSize(10).font('Helvetica-Bold').fillColor('#2563eb').text(`Nº ${recommendation.id}`, 110, y + 40);
-      doc.fillColor('#000000');
+      // Logo text (placeholder - in production you'd load the actual image)
+      doc.fillColor('#FFFFFF').fontSize(10).font('Helvetica-Bold');
+      doc.text('ITF', 65, y + 20);
+      doc.text('CHEMICAL', 50, y + 35);
+      doc.text('TALFARMACO', 45, y + 48);
+      doc.fontSize(7).text('GROUP', 70, y + 48);
       
-      // Date and status - compact
-      doc.fontSize(8).font('Helvetica-Bold').text('Data:', 680, y + 5);
-      doc.fontSize(8).font('Helvetica').text(recommendation.createdAt?.toLocaleDateString('pt-BR') || '', 680, y + 18);
-      doc.fontSize(8).font('Helvetica-Bold').text('Status:', 680, y + 30);
-      doc.fontSize(8).font('Helvetica').text(recommendation.status === 'approved' ? 'APROVADO' : 'PENDENTE', 680, y + 43);
+      // Company info with ITF branding
+      doc.fillColor(itfBlack).fontSize(18).font('Helvetica-Bold');
+      doc.text('ITF CHEMICAL', 140, y + 8);
+      doc.fillColor(itfOrange).fontSize(12).font('Helvetica-Bold');
+      doc.text('RECOMENDAÇÃO DE ESTOQUE', 140, y + 30);
+      doc.fillColor(itfBlack).fontSize(12).font('Helvetica-Bold');
+      doc.text(`Nº ${recommendation.id}`, 140, y + 48);
       
-      y += 60;
+      // Date and status info with ITF styling
+      doc.fillColor(itfBlack).fontSize(9).font('Helvetica-Bold');
+      doc.text('Data:', 680, y + 10);
+      doc.fillColor(itfGray).fontSize(9).font('Helvetica');
+      doc.text(recommendation.createdAt?.toLocaleDateString('pt-BR') || '', 680, y + 25);
+      doc.fillColor(itfBlack).fontSize(9).font('Helvetica-Bold');
+      doc.text('Status:', 680, y + 40);
+      const statusText = recommendation.status === 'approved' ? 'APROVADO' : 'PENDENTE';
+      const statusColor = recommendation.status === 'approved' ? '#10B981' : itfOrange;
+      doc.fillColor(statusColor).fontSize(9).font('Helvetica-Bold');
+      doc.text(statusText, 680, y + 55);
+      
+      y += 85;
 
-      // Compact info table
+      // Info table with ITF styling
       const infoData = [
-        ['CENTRO DE CUSTO', recommendation.costCenter || '31010'],
+        ['CENTRO DE CUSTO', recommendation.costCenter || '11050 - 31010'],
         ['SOLICITANTE', 'Usuario Solicitante'],
         ['INSPEÇÃO RECEBIMENTO', 'SIM'],
         ['ACEITA SIMILAR', 'NÃO']
@@ -315,40 +335,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let x = 30;
       const colWidth = 190;
       
-      // Single row info table
+      // Header row with ITF orange
+      doc.fillColor(itfOrange).rect(30, y, 760, 25).fill();
+      doc.strokeColor(itfBlack).rect(30, y, 760, 25).stroke();
+      doc.fillColor('#FFFFFF').fontSize(10).font('Helvetica-Bold');
+      doc.text('INFORMAÇÕES DA SOLICITAÇÃO', 35, y + 8);
+      y += 25;
+      
+      // Info data with improved styling
+      x = 30;
       infoData.forEach((info, i) => {
-        doc.strokeColor('#e2e8f0').rect(x, y, colWidth, 30).stroke();
-        doc.fontSize(8).font('Helvetica-Bold').fillColor('#2563eb').text(info[0], x + 5, y + 5);
-        doc.fontSize(9).font('Helvetica').fillColor('#000000').text(info[1], x + 5, y + 18);
+        const bgColor = i % 2 === 0 ? '#F8F9FA' : '#FFFFFF';
+        doc.fillColor(bgColor).rect(x, y, colWidth, 35).fill();
+        doc.strokeColor('#E5E5E5').rect(x, y, colWidth, 35).stroke();
+        doc.fillColor(itfOrange).fontSize(9).font('Helvetica-Bold').text(info[0], x + 8, y + 5);
+        doc.fillColor(itfBlack).fontSize(10).font('Helvetica').text(info[1], x + 8, y + 20);
         x += colWidth;
       });
       
-      y += 40;
+      y += 50;
 
-      // Compact items table
+      // Items table with ITF styling and better description display
       const itemHeaders = ['ITEM', 'Nº ESTOQUE', 'DESCRIÇÃO DO MATERIAL', 'REFERÊNCIA', 'FABRICANTE', 'QUANT', 'QTD MIN', 'QTD MAX', 'OBS'];
-      const itemWidths = [40, 80, 140, 80, 80, 50, 50, 50, 80];
+      const itemWidths = [35, 75, 200, 80, 80, 45, 45, 45, 75];
       x = 30;
 
-      // Compact header
+      // Table header with ITF orange styling
       itemHeaders.forEach((header, i) => {
-        doc.fillColor('#2563eb').rect(x, y, itemWidths[i], 20).fill();
-        doc.strokeColor('#1e40af').rect(x, y, itemWidths[i], 20).stroke();
-        doc.fillColor('#ffffff').fontSize(7).font('Helvetica-Bold').text(header, x + 2, y + 6);
+        doc.fillColor(itfOrange).rect(x, y, itemWidths[i], 25).fill();
+        doc.strokeColor(itfBlack).rect(x, y, itemWidths[i], 25).stroke();
+        doc.fillColor('#FFFFFF').fontSize(8).font('Helvetica-Bold');
+        
+        // Handle text wrapping for longer headers
+        if (header.length > 12) {
+          const words = header.split(' ');
+          if (words.length > 1) {
+            doc.text(words[0], x + 3, y + 3);
+            doc.text(words.slice(1).join(' '), x + 3, y + 13);
+          } else {
+            doc.text(header, x + 3, y + 8);
+          }
+        } else {
+          doc.text(header, x + 3, y + 8);
+        }
         x += itemWidths[i];
       });
       
-      doc.fillColor('#000000').strokeColor('#000000');
+      y += 25;
 
-      // Compact items data
+      // Items data with alternating colors and full descriptions
       recommendation.items.forEach((recItem, index) => {
-        y += 20;
         x = 30;
+        const rowHeight = 35; // Increased height for better description display
+        const bgColor = index % 2 === 0 ? '#F8F9FA' : '#FFFFFF';
+        
+        // Draw row background
+        doc.fillColor(bgColor).rect(30, y, 680, rowHeight).fill();
         
         const itemData = [
           (index + 1).toString(),
           recItem.item.erpCode || 'Pendente',
-          recItem.item.description.substring(0, 20),
+          recItem.item.description || 'Sem descrição', // Full description
           recItem.item.commercialReference || 'N/A',
           recItem.item.materialType || 'Equipamento',
           recItem.suggestedQuantity.toString(),
@@ -358,25 +405,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ];
 
         for (let i = 0; i < itemData.length; i++) {
-          doc.strokeColor('#e2e8f0').rect(x, y, itemWidths[i], 18).stroke();
+          doc.strokeColor('#E5E5E5').rect(x, y, itemWidths[i], rowHeight).stroke();
           
+          // Set color based on content
           if (i === 1 && recItem.item.erpCode) {
-            doc.fillColor('#10b981').fontSize(7).font('Helvetica-Bold');
+            doc.fillColor('#10B981').fontSize(8).font('Helvetica-Bold');
+          } else if (i === 8) { // Criticality column
+            const criticalityColors = {
+              'baixa': '#10B981',
+              'media': itfOrange,
+              'alta': '#EF4444',
+              'critica': '#DC2626'
+            };
+            doc.fillColor(criticalityColors[itemData[i].toLowerCase()] || itfBlack);
+            doc.fontSize(8).font('Helvetica-Bold');
           } else {
-            doc.fillColor('#1e293b').fontSize(7).font('Helvetica');
+            doc.fillColor(itfBlack).fontSize(8).font('Helvetica');
           }
           
-          doc.text(itemData[i], x + 2, y + 5);
+          // Handle description text wrapping
+          if (i === 2 && itemData[i].length > 30) {
+            const description = itemData[i];
+            const maxWidth = itemWidths[i] - 6;
+            const lines = [];
+            let currentLine = '';
+            const words = description.split(' ');
+            
+            words.forEach(word => {
+              const testLine = currentLine + (currentLine ? ' ' : '') + word;
+              const textWidth = doc.widthOfString(testLine, { fontSize: 8 });
+              
+              if (textWidth > maxWidth && currentLine) {
+                lines.push(currentLine);
+                currentLine = word;
+              } else {
+                currentLine = testLine;
+              }
+            });
+            
+            if (currentLine) lines.push(currentLine);
+            
+            // Display up to 3 lines
+            lines.slice(0, 3).forEach((line, lineIndex) => {
+              doc.text(line, x + 3, y + 5 + (lineIndex * 10));
+            });
+          } else {
+            doc.text(itemData[i], x + 3, y + 12);
+          }
+          
           x += itemWidths[i];
         }
         
-        doc.fillColor('#000000').strokeColor('#000000');
+        y += rowHeight;
       });
 
-      // Compact footer
-      y += 30;
+      // Footer section with ITF styling  
+      y += 25;
       
-      // Classification in single row
+      // Classification section with ITF branding
       const classData = [
         ['TIPO DO MATERIAL', '☑ MAT. PADRONIZADO'],
         ['PROCEDÊNCIA', '☑ NACIONALIZADO'],
@@ -386,32 +472,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
       x = 30;
       const footerColWidth = 250;
       
+      // Classification header
+      doc.fillColor(itfOrange).rect(30, y, 750, 20).fill();
+      doc.strokeColor(itfBlack).rect(30, y, 750, 20).stroke();
+      doc.fillColor('#FFFFFF').fontSize(10).font('Helvetica-Bold');
+      doc.text('CLASSIFICAÇÃO E PROCEDÊNCIA', 35, y + 6);
+      y += 20;
+      
       classData.forEach((data, i) => {
-        doc.strokeColor('#e2e8f0').rect(x, y, footerColWidth, 35).stroke();
-        doc.fontSize(8).font('Helvetica-Bold').fillColor('#2563eb').text(data[0], x + 5, y + 5);
-        doc.fontSize(8).font('Helvetica').fillColor('#000000').text(data[1], x + 5, y + 20);
+        doc.fillColor('#F8F9FA').rect(x, y, footerColWidth, 35).fill();
+        doc.strokeColor('#E5E5E5').rect(x, y, footerColWidth, 35).stroke();
+        doc.fillColor(itfOrange).fontSize(9).font('Helvetica-Bold').text(data[0], x + 8, y + 5);
+        doc.fillColor(itfBlack).fontSize(10).font('Helvetica').text(data[1], x + 8, y + 20);
         x += footerColWidth;
       });
       
-      y += 45;
+      y += 50;
       
-      // Compact signatures
-      doc.fontSize(8).font('Helvetica-Bold').text('SOLICITANTE:', 30, y);
-      doc.fontSize(8).font('Helvetica').text('Usuario Solicitante - ' + (recommendation.createdAt?.toLocaleDateString('pt-BR') || ''), 30, y + 12);
+      // Signatures section with ITF styling
+      doc.fillColor(itfOrange).rect(30, y, 750, 20).fill();
+      doc.strokeColor(itfBlack).rect(30, y, 750, 20).stroke();
+      doc.fillColor('#FFFFFF').fontSize(10).font('Helvetica-Bold');
+      doc.text('APROVAÇÕES E ASSINATURAS', 35, y + 6);
+      y += 30;
       
-      doc.fontSize(8).font('Helvetica-Bold').text('GESTOR APROVADOR:', 400, y);
+      // Signature boxes
+      doc.fillColor('#F8F9FA').rect(30, y, 360, 40).fill();
+      doc.strokeColor('#E5E5E5').rect(30, y, 360, 40).stroke();
+      doc.fillColor(itfOrange).fontSize(9).font('Helvetica-Bold');
+      doc.text('SOLICITANTE:', 35, y + 5);
+      doc.fillColor(itfBlack).fontSize(9).font('Helvetica');
+      doc.text('Usuario Solicitante - ' + (recommendation.createdAt?.toLocaleDateString('pt-BR') || ''), 35, y + 20);
+      
+      doc.fillColor('#F8F9FA').rect(420, y, 360, 40).fill();
+      doc.strokeColor('#E5E5E5').rect(420, y, 360, 40).stroke();
+      doc.fillColor(itfOrange).fontSize(9).font('Helvetica-Bold');
+      doc.text('GESTOR APROVADOR:', 425, y + 5);
       const approverText = recommendation.status === 'approved' && recommendation.approvedAt
         ? 'Usuario Gestor - ' + new Date(recommendation.approvedAt).toLocaleDateString('pt-BR')
         : 'Usuario Gestor - __/__/____';
-      doc.fontSize(8).font('Helvetica').text(approverText, 400, y + 12);
+      doc.fillColor(itfBlack).fontSize(9).font('Helvetica');
+      doc.text(approverText, 425, y + 20);
       
-      y += 35;
+      y += 55;
       
-      // Simple footer
-      doc.strokeColor('#2563eb').lineWidth(1).moveTo(30, y).lineTo(812, y).stroke();
-      y += 10;
-      doc.fillColor('#64748b').fontSize(7).font('Helvetica')
-        .text(`ITF CHEMICAL - Recomendação #${recommendation.id} | ${new Date().toLocaleDateString('pt-BR')}`, 30, y);
+      // ITF branded footer
+      doc.strokeColor(itfOrange).lineWidth(2).moveTo(30, y).lineTo(812, y).stroke();
+      y += 8;
+      doc.fillColor(itfGray).fontSize(8).font('Helvetica');
+      doc.text(`ITF CHEMICAL - TALFARMACO GROUP | Recomendação #${recommendation.id} | ${new Date().toLocaleDateString('pt-BR')}`, 30, y);
+      doc.fillColor(itfOrange).fontSize(8).font('Helvetica-Bold');
+      doc.text('www.itfchemical.com', 650, y);
 
       doc.end();
     } catch (error) {
