@@ -4,6 +4,8 @@ import { storage } from "./storage";
 import { insertItemSchema, insertRecommendationSchema } from "@shared/schema";
 import { z } from "zod";
 import PDFDocument from "pdfkit";
+import fs from "fs";
+import path from "path";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize demo users on startup
@@ -118,8 +120,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/erp-items", async (req, res) => {
     try {
-      const fs = require("fs");
-      const path = require("path");
       const erpItemsPath = path.join(process.cwd(), "erp_items_converted.json");
       
       if (!fs.existsSync(erpItemsPath)) {
@@ -302,8 +302,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       doc.strokeColor('#E5E5E5').rect(30, y, 782, 70).stroke();
       
       // ITF Logo area with PNG image
-      const fs = require('fs');
-      const path = require('path');
       const logoPath = path.join(process.cwd(), 'server/assets/itf-logo.png');
       
       // White background for the logo area
