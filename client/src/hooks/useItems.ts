@@ -2,9 +2,33 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import type { Item, InsertItem } from "@shared/schema";
 
-export function useItems() {
-  return useQuery<Item[]>({
-    queryKey: ["/api/items"],
+export function useItems(
+  page = 1, 
+  limit = 50, 
+  search = "", 
+  status = "", 
+  materialType = ""
+) {
+  return useQuery<{
+    items: Item[];
+    total: number;
+    page: number;
+    totalPages: number;
+  }>({
+    queryKey: ["/api/items", page, limit, search, status, materialType],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: limit.toString(),
+        ...(search && { search }),
+        ...(status && { status }),
+        ...(materialType && { materialType }),
+      });
+      
+      const response = await fetch(`/api/items?${params}`);
+      if (!response.ok) throw new Error('Failed to fetch items');
+      return response.json();
+    },
   });
 }
 

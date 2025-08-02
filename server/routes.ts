@@ -58,8 +58,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Items routes
   app.get("/api/items", async (req, res) => {
     try {
-      const items = await storage.getItems();
-      res.json(items);
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 50;
+      const search = req.query.search as string || "";
+      const status = req.query.status as string || "";
+      const materialType = req.query.materialType as string || "";
+
+      const result = await storage.getItems(page, limit, search, status, materialType);
+      res.json(result);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch items" });
     }

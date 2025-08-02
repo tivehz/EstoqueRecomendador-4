@@ -1,6 +1,6 @@
 import { users, items, recommendations, recommendationItems, type User, type InsertUser, type Item, type Recommendation, type RecommendationItem, type InsertItem, type InsertRecommendation, type InsertRecommendationItem, type RecommendationWithItems } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, or, and, ilike } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -11,7 +11,7 @@ export interface IStorage {
   authenticateUser(username: string, password: string): Promise<User | null>;
   
   // Items
-  getItems(): Promise<Item[]>;
+  getItems(page?: number, limit?: number, search?: string, status?: string, materialType?: string): Promise<{ items: Item[]; total: number; page: number; totalPages: number }>;
   getItem(id: number): Promise<Item | undefined>;
   createItem(item: InsertItem): Promise<Item>;
   updateItem(id: number, item: Partial<InsertItem>): Promise<Item>;
@@ -84,8 +84,62 @@ export class DatabaseStorage implements IStorage {
     return null;
   }
 
-  async getItems(): Promise<Item[]> {
-    return await db.select().from(items).orderBy(desc(items.createdAt));
+  async getItems(
+    page: number = 1, 
+    limit: number = 50, 
+    search: string = "", 
+    status: string = "", 
+    materialType: string = ""
+  ): Promise<{ items: Item[]; total: number; page: number; totalPages: number }> {
+    const offset = (page - 1) * limit;
+    
+    // Build the query with filters
+    let query = db.select().from(items);
+    let countQuery = db.select({ count: sql<number>`count(*)` }).from(items);
+    
+    const conditions = [];
+    
+    if (search) {
+      const searchCondition = or(
+        ilike(items.description, `%${search}%`),
+        ilike(items.code, `%${search}%`),
+        ilike(items.commercialReference, `%${search}%`),
+        ilike(items.erpCode, `%${search}%`)
+      );
+      if (searchCondition) conditions.push(searchCondition);
+    }
+    
+    if (status) {
+      conditions.push(eq(items.status, status));
+    }
+    
+    if (materialType) {
+      conditions.push(eq(items.materialType, materialType));
+    }
+    
+    if (conditions.length > 0) {
+      const whereCondition = conditions.length === 1 ? conditions[0] : and(...conditions);
+      if (whereCondition) {
+        query = query.where(whereCondition);
+        countQuery = countQuery.where(whereCondition);
+      }
+    }
+    
+    // Execute queries
+    const [itemsResult, countResult] = await Promise.all([
+      query.orderBy(desc(items.createdAt)).limit(limit).offset(offset),
+      countQuery
+    ]);
+    
+    const total = countResult[0]?.count || 0;
+    const totalPages = Math.ceil(total / limit);
+    
+    return {
+      items: itemsResult,
+      total,
+      page,
+      totalPages
+    };
   }
 
   async getItem(id: number): Promise<Item | undefined> {

@@ -1,32 +1,75 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link } from "wouter";
-import { Plus, Search, Package, FileText } from "lucide-react";
+import { Plus, Search, Package, FileText, ChevronLeft, ChevronRight } from "lucide-react";
 import { useItems } from "@/hooks/useItems";
+import { useDebounce } from "@/hooks/useDebounce";
 import ItemCard from "@/components/ItemCard";
 import ItemDetailsModal from "@/components/ItemDetailsModal";
 import type { Item } from "@shared/schema";
 
 export default function Items() {
-  const { data: items = [], isLoading } = useItems();
+  const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
+  const [itemsPerPage] = useState(50);
 
-  const filteredItems = items.filter(item => {
-    const matchesSearch = item.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         item.code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         item.commercialReference?.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesStatus = !statusFilter || statusFilter === "all" || item.status === statusFilter;
-    const matchesType = !typeFilter || typeFilter === "all" || item.materialType === typeFilter;
+  // Debounce search to avoid too many API calls
+  const debouncedSearch = useDebounce(searchTerm, 500);
 
-    return matchesSearch && matchesStatus && matchesType;
-  });
+  const { data: itemsData, isLoading } = useItems(
+    currentPage,
+    itemsPerPage,
+    debouncedSearch,
+    statusFilter,
+    typeFilter
+  );
+
+  const items = itemsData?.items || [];
+  const totalPages = itemsData?.totalPages || 1;
+  const totalItems = itemsData?.total || 0;
+
+  // Reset to first page when filters change
+  const handleFilterChange = (filterType: string, value: string) => {
+    setCurrentPage(1);
+    if (filterType === 'status') setStatusFilter(value);
+    if (filterType === 'type') setTypeFilter(value);
+    if (filterType === 'search') setSearchTerm(value);
+  };
+
+  // Generate page numbers to show
+  const pageNumbers = useMemo(() => {
+    const delta = 2;
+    const range = [];
+    const rangeWithDots = [];
+
+    for (let i = Math.max(2, currentPage - delta); 
+         i <= Math.min(totalPages - 1, currentPage + delta); 
+         i++) {
+      range.push(i);
+    }
+
+    if (currentPage - delta > 2) {
+      rangeWithDots.push(1, '...');
+    } else {
+      rangeWithDots.push(1);
+    }
+
+    rangeWithDots.push(...range);
+
+    if (currentPage + delta < totalPages - 1) {
+      rangeWithDots.push('...', totalPages);
+    } else if (totalPages > 1) {
+      rangeWithDots.push(totalPages);
+    }
+
+    return rangeWithDots;
+  }, [currentPage, totalPages]);
 
   if (isLoading) {
     return (
@@ -131,10 +174,18 @@ export default function Items() {
         </CardContent>
       </Card>
 
+      {/* Results Summary */}
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-gray-700">
+          Mostrando <span className="font-medium">{items.length}</span> de{" "}
+          <span className="font-medium">{totalItems}</span> itens
+        </p>
+      </div>
+
       {/* Items Grid */}
-      {filteredItems.length > 0 ? (
+      {items.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredItems.map((item) => (
+          {items.map((item) => (
             <ItemCard 
               key={item.id} 
               item={item} 
@@ -166,25 +217,68 @@ export default function Items() {
         </Card>
       )}
 
-      {/* Pagination - Placeholder for future implementation */}
-      {filteredItems.length > 0 && (
+      {/* Pagination */}
+      {totalPages > 1 && (
         <Card>
           <CardContent className="px-6 py-4">
             <div className="flex items-center justify-between">
               <p className="text-sm text-gray-700">
-                Mostrando <span className="font-medium">1</span> a{" "}
-                <span className="font-medium">{filteredItems.length}</span> de{" "}
-                <span className="font-medium">{filteredItems.length}</span> resultados
+                Página <span className="font-medium">{currentPage}</span> de{" "}
+                <span className="font-medium">{totalPages}</span>
               </p>
-              <div className="flex space-x-2">
-                <Button variant="outline" size="sm" disabled>
+              <div className="flex items-center space-x-2">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setCurrentPage(1)}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Primeira
+                </Button>
+                
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setCurrentPage(currentPage - 1)}
+                  disabled={currentPage === 1}
+                >
                   Anterior
                 </Button>
-                <Button size="sm" className="bg-stock-blue hover:bg-stock-blue-dark">
-                  1
-                </Button>
-                <Button variant="outline" size="sm" disabled>
+
+                {pageNumbers.map((pageNum, index) => (
+                  pageNum === '...' ? (
+                    <span key={index} className="px-2 text-gray-500">...</span>
+                  ) : (
+                    <Button
+                      key={index}
+                      size="sm"
+                      variant={currentPage === pageNum ? "default" : "outline"}
+                      onClick={() => setCurrentPage(pageNum as number)}
+                      className={currentPage === pageNum ? "bg-stock-blue hover:bg-stock-blue-dark" : ""}
+                    >
+                      {pageNum}
+                    </Button>
+                  )
+                ))}
+
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setCurrentPage(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                >
                   Próximo
+                </Button>
+                
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setCurrentPage(totalPages)}
+                  disabled={currentPage === totalPages}
+                >
+                  Última
+                  <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
             </div>
