@@ -13,6 +13,7 @@ import BulkImportErp from "@/pages/BulkImportErp";
 import CreateRecommendation from "@/pages/CreateRecommendation";
 import EditItem from "@/pages/EditItem";
 import EditItemCode from "@/pages/EditItemCode";
+import EmailSettings from "@/pages/EmailSettings";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
 import { useAuth } from "@/hooks/useAuth";
@@ -52,6 +53,7 @@ function Router() {
         <Route path="/edit-item-code/:itemId">
           {(params) => <EditItemCode itemId={params.itemId} />}
         </Route>
+        <Route path="/email-settings" component={EmailSettings} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

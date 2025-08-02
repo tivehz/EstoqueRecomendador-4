@@ -35,26 +35,37 @@ export default function Layout({ children }: LayoutProps) {
                 <span className="text-white text-xl font-bold">TheStock</span>
               </div>
               <div className="hidden md:ml-10 md:flex md:space-x-8">
-                <Link href="/">
-                  <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                <Link 
+                  href="/"
+                  className={`px-3 py-2 text-sm font-medium transition-colors ${
                     isActive("/") ? "text-white" : "text-white/80 hover:text-white"
-                  }`}>
-                    Início
-                  </a>
+                  }`}
+                >
+                  Início
                 </Link>
-                <Link href="/items">
-                  <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                <Link 
+                  href="/items"
+                  className={`px-3 py-2 text-sm font-medium transition-colors ${
                     isActive("/items") ? "text-white" : "text-white/80 hover:text-white"
-                  }`}>
-                    Itens
-                  </a>
+                  }`}
+                >
+                  Itens
                 </Link>
-                <Link href="/recommendations">
-                  <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                <Link 
+                  href="/recommendations"
+                  className={`px-3 py-2 text-sm font-medium transition-colors ${
                     isActive("/recommendations") ? "text-white" : "text-white/80 hover:text-white"
-                  }`}>
-                    Recomendações
-                  </a>
+                  }`}
+                >
+                  Recomendações
+                </Link>
+                <Link 
+                  href="/email-settings"
+                  className={`px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive("/email-settings") ? "text-white" : "text-white/80 hover:text-white"
+                  }`}
+                >
+                  Email
                 </Link>
               </div>
             </div>

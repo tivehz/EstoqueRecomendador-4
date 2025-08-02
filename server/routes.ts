@@ -6,6 +6,7 @@ import { z } from "zod";
 import PDFDocument from "pdfkit";
 import fs from "fs";
 import path from "path";
+import { EmailService } from "./emailService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize demo users on startup
@@ -204,6 +205,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         parsedRecommendation,
         parsedItems
       );
+
+      // Enviar notificação por email para gestores
+      if (recommendation.id) {
+        try {
+          const managerEmails = [
+            'gestor@itfchemical.com',
+            'aprovacao@itfchemical.com'
+          ];
+          await EmailService.sendRecommendationNotification(recommendation.id, managerEmails);
+        } catch (emailError) {
+          console.error('Erro ao enviar email de notificação:', emailError);
+          // Não falha a criação da recomendação se o email falhar
+        }
+      }
       
       res.status(201).json(recommendation);
     } catch (error) {
@@ -224,6 +239,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const recommendation = await storage.approveRecommendation(id, approverId);
+
+      // Enviar notificação por email para equipe de compras
+      if (recommendation) {
+        try {
+          const purchaseEmails = [
+            'compras@itfchemical.com',
+            'suprimentos@itfchemical.com',
+            'compradora@itfchemical.com'
+          ];
+          await EmailService.sendPurchaseNotification(id, purchaseEmails);
+        } catch (emailError) {
+          console.error('Erro ao enviar email para equipe de compras:', emailError);
+          // Não falha a aprovação se o email falhar
+        }
+      }
+
       res.json(recommendation);
     } catch (error) {
       res.status(500).json({ message: "Failed to approve recommendation" });
@@ -604,6 +635,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(stats);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch statistics" });
+    }
+  });
+
+  // Email notification routes
+  app.post("/api/email/test", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email é obrigatório" });
+      }
+
+      const success = await EmailService.sendEmail({
+        to: [{ email }],
+        subject: "Teste - Sistema ITF Chemical",
+        htmlContent: `
+          <h1>Teste de Email</h1>
+          <p>Este é um email de teste do Sistema de Recomendações de Estoque da ITF Chemical.</p>
+          <p>Data: ${new Date().toLocaleDateString('pt-BR')}</p>
+          <p>Se você recebeu este email, a configuração está funcionando corretamente!</p>
+        `
+      });
+
+      if (success) {
+        res.json({ message: "Email de teste enviado com sucesso!" });
+      } else {
+        res.status(500).json({ message: "Falha ao enviar email de teste" });
+      }
+    } catch (error) {
+      console.error('Erro no teste de email:', error);
+      res.status(500).json({ message: "Erro interno ao enviar email" });
+    }
+  });
+
+  app.post("/api/email/notify-managers", async (req, res) => {
+    try {
+      const { recommendationId, emails } = req.body;
+      
+      if (!recommendationId || !emails || !Array.isArray(emails) || emails.length === 0) {
+        return res.status(400).json({ message: "ID da recomendação e lista de emails são obrigatórios" });
+      }
+
+      const success = await EmailService.sendRecommendationNotification(recommendationId, emails);
+      
+      if (success) {
+        res.json({ message: "Notificação enviada para gestores com sucesso!" });
+      } else {
+        res.status(500).json({ message: "Falha ao enviar notificação para gestores" });
+      }
+    } catch (error) {
+      console.error('Erro ao notificar gestores:', error);
+      res.status(500).json({ message: "Erro interno ao enviar notificação" });
+    }
+  });
+
+  app.post("/api/email/notify-purchase", async (req, res) => {
+    try {
+      const { recommendationId, emails } = req.body;
+      
+      if (!recommendationId || !emails || !Array.isArray(emails) || emails.length === 0) {
+        return res.status(400).json({ message: "ID da recomendação e lista de emails são obrigatórios" });
+      }
+
+      const success = await EmailService.sendPurchaseNotification(recommendationId, emails);
+      
+      if (success) {
+        res.json({ message: "Notificação enviada para equipe de compras com sucesso!" });
+      } else {
+        res.status(500).json({ message: "Falha ao enviar notificação para equipe de compras" });
+      }
+    } catch (error) {
+      console.error('Erro ao notificar equipe de compras:', error);
+      res.status(500).json({ message: "Erro interno ao enviar notificação" });
     }
   });
 
