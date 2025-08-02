@@ -275,8 +275,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       doc.pipe(res);
 
-      // Define ITF Chemical colors
-      const itfOrange = '#FF6B35';
+      // Define ITF Chemical colors (matching the PNG)
+      const itfOrange = '#E85A2B'; // Extracted from ITF Chemical logo
       const itfBlack = '#1A1A1A';
       const itfGray = '#666666';
       
@@ -291,24 +291,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       doc.fillColor('#FFF8F5').rect(30, y, 782, 70).fill();
       doc.strokeColor('#E5E5E5').rect(30, y, 782, 70).stroke();
       
-      // ITF Logo area with orange accent
-      doc.fillColor(itfOrange).rect(40, y + 10, 80, 50).fill();
-      doc.strokeColor(itfBlack).rect(40, y + 10, 80, 50).stroke();
+      // ITF Logo area with correct branding
+      doc.fillColor(itfOrange).rect(40, y + 10, 100, 50).fill();
+      doc.strokeColor(itfBlack).rect(40, y + 10, 100, 50).stroke();
       
-      // Logo text (placeholder - in production you'd load the actual image)
-      doc.fillColor('#FFFFFF').fontSize(10).font('Helvetica-Bold');
-      doc.text('ITF', 65, y + 20);
-      doc.text('CHEMICAL', 50, y + 35);
-      doc.text('TALFARMACO', 45, y + 48);
-      doc.fontSize(7).text('GROUP', 70, y + 48);
+      // ITF Chemical logo text matching the provided PNG
+      doc.fillColor('#FFFFFF').fontSize(11).font('Helvetica-Bold');
+      doc.text('ITF', 70, y + 18);
+      doc.text('CHEMICAL', 55, y + 32);
+      doc.fontSize(8).font('Helvetica');
+      doc.text('TALFARMACO® GROUP', 50, y + 46);
       
       // Company info with ITF branding
       doc.fillColor(itfBlack).fontSize(18).font('Helvetica-Bold');
-      doc.text('ITF CHEMICAL', 140, y + 8);
+      doc.text('ITF CHEMICAL', 160, y + 8);
       doc.fillColor(itfOrange).fontSize(12).font('Helvetica-Bold');
-      doc.text('RECOMENDAÇÃO DE ESTOQUE', 140, y + 30);
+      doc.text('RECOMENDAÇÃO DE ESTOQUE', 160, y + 30);
       doc.fillColor(itfBlack).fontSize(12).font('Helvetica-Bold');
-      doc.text(`Nº ${recommendation.id}`, 140, y + 48);
+      doc.text(`Nº ${recommendation.id}`, 160, y + 48);
       
       // Date and status info with ITF styling
       doc.fillColor(itfBlack).fontSize(9).font('Helvetica-Bold');
@@ -357,7 +357,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Items table with ITF styling and better description display
       const itemHeaders = ['ITEM', 'Nº ESTOQUE', 'DESCRIÇÃO DO MATERIAL', 'REFERÊNCIA', 'FABRICANTE', 'QUANT', 'QTD MIN', 'QTD MAX', 'OBS'];
-      const itemWidths = [35, 75, 200, 80, 80, 45, 45, 45, 75];
+      const itemWidths = [35, 85, 180, 90, 90, 45, 45, 45, 65]; // Adjusted widths to prevent overflow
       x = 30;
 
       // Table header with ITF orange styling
@@ -411,7 +411,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (i === 1 && recItem.item.erpCode) {
             doc.fillColor('#10B981').fontSize(8).font('Helvetica-Bold');
           } else if (i === 8) { // Criticality column
-            const criticalityColors = {
+            const criticalityColors: { [key: string]: string } = {
               'baixa': '#10B981',
               'media': itfOrange,
               'alta': '#EF4444',
@@ -423,17 +423,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
             doc.fillColor(itfBlack).fontSize(8).font('Helvetica');
           }
           
-          // Handle description text wrapping
-          if (i === 2 && itemData[i].length > 30) {
+          // Handle description text wrapping (fixed positioning)
+          if (i === 2 && itemData[i].length > 25) {
             const description = itemData[i];
-            const maxWidth = itemWidths[i] - 6;
+            const maxWidth = itemWidths[i] - 8;
             const lines = [];
             let currentLine = '';
             const words = description.split(' ');
             
             words.forEach(word => {
               const testLine = currentLine + (currentLine ? ' ' : '') + word;
-              const textWidth = doc.widthOfString(testLine, { fontSize: 8 });
+              const textWidth = doc.widthOfString(testLine);
               
               if (textWidth > maxWidth && currentLine) {
                 lines.push(currentLine);
@@ -445,12 +445,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             if (currentLine) lines.push(currentLine);
             
-            // Display up to 3 lines
+            // Display up to 3 lines within the cell bounds
             lines.slice(0, 3).forEach((line, lineIndex) => {
-              doc.text(line, x + 3, y + 5 + (lineIndex * 10));
+              doc.text(line, x + 4, y + 4 + (lineIndex * 9));
             });
           } else {
-            doc.text(itemData[i], x + 3, y + 12);
+            // Center text vertically in cell
+            const textY = y + (rowHeight / 2) - 4;
+            doc.text(itemData[i], x + 4, textY);
           }
           
           x += itemWidths[i];
