@@ -9,6 +9,7 @@ import { useItems } from "@/hooks/useItems";
 import { useDebounce } from "@/hooks/useDebounce";
 import ItemCard from "@/components/ItemCard";
 import ItemDetailsModal from "@/components/ItemDetailsModal";
+import EditItemModal from "@/components/EditItemModal";
 import type { Item } from "@shared/schema";
 
 export default function Items() {
@@ -17,6 +18,7 @@ export default function Items() {
   const [statusFilter, setStatusFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
+  const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [itemsPerPage] = useState(50);
 
   // Debounce search to avoid too many API calls
@@ -190,6 +192,7 @@ export default function Items() {
               key={item.id} 
               item={item} 
               onViewDetails={setSelectedItem}
+              onEdit={setEditingItem}
             />
           ))}
         </div>
@@ -291,6 +294,14 @@ export default function Items() {
         <ItemDetailsModal
           item={selectedItem}
           onClose={() => setSelectedItem(null)}
+        />
+      )}
+
+      {/* Edit Item Modal */}
+      {editingItem && (
+        <EditItemModal
+          item={editingItem}
+          onClose={() => setEditingItem(null)}
         />
       )}
     </div>

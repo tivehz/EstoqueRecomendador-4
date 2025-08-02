@@ -29,7 +29,8 @@ export default function CreateRecommendation() {
   const [searchTerm, setSearchTerm] = useState("");
   const [materialTypeFilter, setMaterialTypeFilter] = useState("");
   const [criticalityFilter, setCriticalityFilter] = useState("");
-  const { data: items = [] } = useItems();
+  const { data: itemsData } = useItems();
+  const items = itemsData?.items || [];
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();

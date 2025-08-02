@@ -10,9 +10,10 @@ interface ItemCardProps {
   onSelect?: (item: Item) => void;
   selected?: boolean;
   onViewDetails?: (item: Item) => void;
+  onEdit?: (item: Item) => void;
 }
 
-export default function ItemCard({ item, onSelect, selected, onViewDetails }: ItemCardProps) {
+export default function ItemCard({ item, onSelect, selected, onViewDetails, onEdit }: ItemCardProps) {
   const getCriticalityColor = (criticality: string) => {
     switch (criticality) {
       case "alta":
@@ -142,6 +143,17 @@ export default function ItemCard({ item, onSelect, selected, onViewDetails }: It
             <Eye className="h-4 w-4 mr-1" />
             Ver Detalhes
           </Button>
+          {onEdit && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-green-600 hover:bg-green-50 border-green-200"
+              onClick={() => onEdit(item)}
+              title="Editar Item"
+            >
+              <Edit className="h-4 w-4" />
+            </Button>
+          )}
           <Link href={`/edit-item-code/${item.id}`}>
             <Button
               variant="outline"
