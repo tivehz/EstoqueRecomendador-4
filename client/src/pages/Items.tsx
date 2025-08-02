@@ -15,8 +15,8 @@ import type { Item } from "@shared/schema";
 export default function Items() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [typeFilter, setTypeFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [itemsPerPage] = useState(50);
@@ -39,8 +39,8 @@ export default function Items() {
   // Reset to first page when filters change
   const handleFilterChange = (filterType: string, value: string) => {
     setCurrentPage(1);
-    if (filterType === 'status') setStatusFilter(value);
-    if (filterType === 'type') setTypeFilter(value);
+    if (filterType === 'status') setStatusFilter(value === 'all' ? '' : value);
+    if (filterType === 'type') setTypeFilter(value === 'all' ? '' : value);
     if (filterType === 'search') setSearchTerm(value);
   };
 
@@ -142,7 +142,7 @@ export default function Items() {
                   <SelectValue placeholder="Todos os Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todos os Status</SelectItem>
+                  <SelectItem value="all">Todos os Status</SelectItem>
                   <SelectItem value="em_uso">Em uso</SelectItem>
                   <SelectItem value="manutencao">Manutenção</SelectItem>
                   <SelectItem value="inativo">Inativo</SelectItem>
@@ -154,7 +154,7 @@ export default function Items() {
                   <SelectValue placeholder="Tipo de Material" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Tipo de Material</SelectItem>
+                  <SelectItem value="all">Tipo de Material</SelectItem>
                   <SelectItem value="sobressalente">Sobressalente</SelectItem>
                   <SelectItem value="consumivel">Consumível</SelectItem>
                   <SelectItem value="equipamento">Equipamento</SelectItem>
@@ -165,8 +165,8 @@ export default function Items() {
                 variant="outline" 
                 onClick={() => {
                   setSearchTerm("");
-                  setStatusFilter("");
-                  setTypeFilter("");
+                  setStatusFilter("all");
+                  setTypeFilter("all");
                   setCurrentPage(1);
                 }}
               >
