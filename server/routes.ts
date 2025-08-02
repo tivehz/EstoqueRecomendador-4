@@ -421,7 +421,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ];
 
         for (let i = 0; i < itemData.length; i++) {
-          doc.strokeColor('#E5E5E5').rect(x, y, itemWidths[i], rowHeight).stroke();
+          // Draw cell border with stronger stroke
+          doc.strokeColor(itfBlack).lineWidth(0.5).rect(x, y, itemWidths[i], rowHeight).stroke();
           
           // Set color based on content
           if (i === 1 && recItem.item.erpCode) {
@@ -439,17 +440,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
             doc.fillColor(itfBlack).fontSize(8).font('Helvetica');
           }
           
+          // Create a clipping path to prevent text overflow
+          doc.save();
+          doc.rect(x + 2, y + 2, itemWidths[i] - 4, rowHeight - 4).clip();
+          
           // Handle description text wrapping with strict bounds
-          if (i === 2 && itemData[i].length > 20) {
+          if (i === 2 && itemData[i].length > 15) {
             const description = itemData[i];
-            const maxWidth = itemWidths[i] - 10; // More padding for safety
-            const maxLines = 2; // Limit to 2 lines to prevent overflow
+            const maxWidth = itemWidths[i] - 8; // Conservative padding
+            const maxLines = 2;
+            const lineHeight = 10;
             const lines = [];
             let currentLine = '';
             const words = description.split(' ');
             
             // Set font before measuring text width
-            doc.fontSize(8).font('Helvetica');
+            doc.fontSize(7).font('Helvetica');
             
             words.forEach(word => {
               const testLine = currentLine + (currentLine ? ' ' : '') + word;
@@ -465,32 +471,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             if (currentLine) lines.push(currentLine);
             
-            // Display only the first 2 lines with proper spacing
+            // Display lines with strict bounds
+            const startY = y + 6;
             lines.slice(0, maxLines).forEach((line, lineIndex) => {
-              doc.text(line, x + 5, y + 6 + (lineIndex * 12));
+              // Double check line width and truncate if needed
+              let finalLine = line;
+              while (doc.widthOfString(finalLine) > maxWidth && finalLine.length > 0) {
+                finalLine = finalLine.slice(0, -1);
+              }
+              
+              doc.text(finalLine, x + 4, startY + (lineIndex * lineHeight));
             });
             
             // Add ellipsis if text was truncated
-            if (lines.length > maxLines) {
-              doc.text('...', x + 5, y + 6 + ((maxLines - 1) * 12) + 10);
+            if (lines.length > maxLines || lines.some((line, idx) => idx < maxLines && doc.widthOfString(line) > maxWidth)) {
+              doc.text('...', x + 4, startY + ((Math.min(lines.length, maxLines) - 1) * lineHeight) + 8);
             }
           } else {
-            // Center text vertically in cell with proper bounds
-            const textY = y + (rowHeight / 2) - 4;
-            const maxTextWidth = itemWidths[i] - 10;
+            // Handle all other columns with strict text bounds
+            const textY = y + (rowHeight / 2) - 3;
+            const maxTextWidth = itemWidths[i] - 8;
             let displayText = itemData[i];
             
-            // Truncate text if too long for the cell
-            if (doc.widthOfString(displayText) > maxTextWidth) {
-              while (doc.widthOfString(displayText + '...') > maxTextWidth && displayText.length > 0) {
-                displayText = displayText.slice(0, -1);
-              }
-              displayText += '...';
+            // Set appropriate font size for different columns
+            if (i === 0) { // Item number
+              doc.fontSize(8).font('Helvetica-Bold');
+            } else {
+              doc.fontSize(7).font('Helvetica');
             }
             
-            doc.text(displayText, x + 5, textY);
+            // Truncate text if too long for the cell
+            while (doc.widthOfString(displayText) > maxTextWidth && displayText.length > 0) {
+              displayText = displayText.slice(0, -1);
+            }
+            
+            doc.text(displayText, x + 4, textY);
           }
           
+          doc.restore(); // Restore to remove clipping path
           x += itemWidths[i];
         }
         
