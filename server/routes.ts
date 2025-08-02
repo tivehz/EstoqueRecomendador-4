@@ -401,7 +401,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Items data with alternating colors and full descriptions
       recommendation.items.forEach((recItem, index) => {
         x = 30;
-        const rowHeight = 32; // Optimized height for better space usage
+        const rowHeight = 36; // Increased height to accommodate 3 lines of description
         const bgColor = index % 2 === 0 ? '#F8F9FA' : '#FFFFFF';
         
         // Draw row background with correct total width
@@ -444,12 +444,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           doc.save();
           doc.rect(x + 2, y + 2, itemWidths[i] - 4, rowHeight - 4).clip();
           
-          // Handle description text wrapping with strict bounds
-          if (i === 2 && itemData[i].length > 15) {
+          // Handle description text wrapping with better space usage
+          if (i === 2) {
             const description = itemData[i];
-            const maxWidth = itemWidths[i] - 8; // Conservative padding
-            const maxLines = 2;
-            const lineHeight = 10;
+            const maxWidth = itemWidths[i] - 8;
+            const maxLines = 3; // Allow more lines for description
+            const lineHeight = 9;
             const lines = [];
             let currentLine = '';
             const words = description.split(' ');
@@ -471,21 +471,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             if (currentLine) lines.push(currentLine);
             
-            // Display lines with strict bounds
-            const startY = y + 6;
-            lines.slice(0, maxLines).forEach((line, lineIndex) => {
-              // Double check line width and truncate if needed
-              let finalLine = line;
-              while (doc.widthOfString(finalLine) > maxWidth && finalLine.length > 0) {
-                finalLine = finalLine.slice(0, -1);
+            // Display all lines that fit, prioritizing complete description
+            const startY = y + 3;
+            const linesToShow = Math.min(lines.length, maxLines);
+            
+            for (let lineIndex = 0; lineIndex < linesToShow; lineIndex++) {
+              let finalLine = lines[lineIndex];
+              
+              // Only truncate the last line if there are more lines
+              if (lineIndex === maxLines - 1 && lines.length > maxLines) {
+                // Truncate last visible line and add ellipsis
+                while (doc.widthOfString(finalLine + '...') > maxWidth && finalLine.length > 0) {
+                  finalLine = finalLine.slice(0, -1);
+                }
+                finalLine += '...';
               }
               
               doc.text(finalLine, x + 4, startY + (lineIndex * lineHeight));
-            });
-            
-            // Add ellipsis if text was truncated
-            if (lines.length > maxLines || lines.some((line, idx) => idx < maxLines && doc.widthOfString(line) > maxWidth)) {
-              doc.text('...', x + 4, startY + ((Math.min(lines.length, maxLines) - 1) * lineHeight) + 8);
             }
           } else {
             // Handle all other columns with strict text bounds
