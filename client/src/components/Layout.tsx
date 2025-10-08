@@ -2,7 +2,6 @@ import { Link, useLocation } from "wouter";
 import { Bell, User, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import logoPath from "@assets/thumbnail_image001_1754110910229.png";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -27,11 +26,9 @@ export default function Layout({ children }: LayoutProps) {
           <div className="flex h-16 justify-between">
             <div className="flex items-center">
               <div className="flex-shrink-0 flex items-center">
-                <img 
-                  src={logoPath} 
-                  alt="ITF Chemical" 
-                  className="h-10 w-auto mr-3 bg-white p-1 rounded"
-                />
+                <div className="bg-white px-3 py-2 rounded mr-3">
+                  <span className="text-gray-600 text-xs font-medium">(LOGO AQUI)</span>
+                </div>
                 <span className="text-white text-xl font-bold">TheStock</span>
               </div>
               <div className="hidden md:ml-10 md:flex md:space-x-8">

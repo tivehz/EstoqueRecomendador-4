@@ -332,21 +332,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       doc.fillColor('#FFF8F5').rect(30, y, 782, 60).fill();
       doc.strokeColor('#E5E5E5').rect(30, y, 782, 60).stroke();
       
-      // ITF Logo area with PNG image
-      const logoPath = path.join(process.cwd(), 'server/assets/itf-logo.png');
+      // Logo placeholder area
       
       // White background for the logo area
       doc.fillColor('#FFFFFF').rect(40, y + 8, 120, 45).fill();
       doc.strokeColor(itfOrange).lineWidth(1).rect(40, y + 8, 120, 45).stroke();
       
-      // Load and display the ITF Chemical logo
-      if (fs.existsSync(logoPath)) {
-        doc.image(logoPath, 45, y + 12, { width: 110, height: 35 });
-      } else {
-        // Fallback text if image not found
-        doc.fillColor(itfOrange).fontSize(10).font('Helvetica-Bold');
-        doc.text('ITF CHEMICAL', 50, y + 23);
-      }
+      // Display logo placeholder text
+      doc.fillColor('#666666').fontSize(10).font('Helvetica');
+      doc.text('(LOGO AQUI)', 60, y + 25);
       
       // Company info with ITF branding  
       doc.fillColor(itfBlack).fontSize(16).font('Helvetica-Bold');
