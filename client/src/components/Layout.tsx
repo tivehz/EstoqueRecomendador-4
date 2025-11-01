@@ -72,9 +72,13 @@ export default function Layout({ children }: LayoutProps) {
                 <button className="text-white/80 hover:text-white transition-colors">
                   <Bell size={20} />
                 </button>
-                <button className="text-white/80 hover:text-white transition-colors">
+                <Link 
+                  href="/profile"
+                  className="text-white/80 hover:text-white transition-colors"
+                  title="Meu Perfil"
+                >
                   <User size={20} />
-                </button>
+                </Link>
                 <Button
                   variant="ghost"
                   size="sm"

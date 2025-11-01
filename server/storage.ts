@@ -11,6 +11,7 @@ export interface IStorage {
   authenticateUser(email: string, password: string): Promise<User | null>;
   createPasswordResetToken(email: string): Promise<string | null>;
   resetPassword(token: string, newPassword: string): Promise<boolean>;
+  changePassword(email: string, currentPassword: string, newPassword: string): Promise<boolean>;
   
   // Items
   getItems(page?: number, limit?: number, search?: string, status?: string, materialType?: string): Promise<{ items: Item[]; total: number; page: number; totalPages: number }>;
@@ -121,6 +122,26 @@ export class DatabaseStorage implements IStorage {
         resetTokenExpiry: null
       })
       .where(eq(users.id, user.id));
+
+    return true;
+  }
+
+  async changePassword(email: string, currentPassword: string, newPassword: string): Promise<boolean> {
+    const user = await this.getUserByEmail(email);
+    if (!user) return false;
+
+    // Verify current password
+    if (user.password !== currentPassword) {
+      return false;
+    }
+
+    // Update password
+    await db
+      .update(users)
+      .set({
+        password: newPassword // In production, hash this
+      })
+      .where(eq(users.email, email));
 
     return true;
   }

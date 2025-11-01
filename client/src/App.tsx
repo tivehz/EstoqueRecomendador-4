@@ -16,6 +16,7 @@ import EditItemCode from "@/pages/EditItemCode";
 import EmailSettings from "@/pages/EmailSettings";
 import EmailTest from "@/pages/EmailTest";
 import Login from "@/pages/Login";
+import Profile from "@/pages/Profile";
 import NotFound from "@/pages/not-found";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -56,6 +57,7 @@ function Router() {
         </Route>
         <Route path="/email-settings" component={EmailSettings} />
         <Route path="/email-test" component={EmailTest} />
+        <Route path="/profile" component={Profile} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

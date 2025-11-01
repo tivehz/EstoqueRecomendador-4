@@ -35,7 +35,7 @@ export default function RecommendationModal({ recommendationId, onClose }: Recom
 
   const approveMutation = useMutation({
     mutationFn: () => apiRequest("POST", `/api/recommendations/${recommendationId}/approve`, {
-      approverId: user?.username || "gestor"
+      approverId: user?.email || "gestor"
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/recommendations"] });
@@ -57,7 +57,7 @@ export default function RecommendationModal({ recommendationId, onClose }: Recom
 
   const rejectMutation = useMutation({
     mutationFn: () => apiRequest("POST", `/api/recommendations/${recommendationId}/reject`, {
-      approverId: user?.username || "gestor"
+      approverId: user?.email || "gestor"
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/recommendations"] });

@@ -43,17 +43,17 @@ export default function CreateRecommendation() {
   } = useForm<InsertRecommendation>({
     resolver: zodResolver(insertRecommendationSchema),
     defaultValues: {
-      requesterId: user?.username || "solicitante",
+      requesterId: user?.email || "solicitante",
       status: "pending",
     },
   });
 
   // Update requesterId when user changes
   useEffect(() => {
-    if (user?.username) {
-      setValue("requesterId", user.username);
+    if (user?.email) {
+      setValue("requesterId", user.email);
     }
-  }, [user?.username, setValue]);
+  }, [user?.email, setValue]);
 
   const createRecommendationMutation = useMutation({
     mutationFn: async (data: InsertRecommendation) => {
