@@ -79,10 +79,33 @@ export default function Login({ onLogin }: LoginProps) {
 
       const data = await response.json();
       
-      toast({
-        title: "Email enviado",
-        description: "Se o email existir, você receberá um link para redefinir sua senha",
-      });
+      if (data.resetLink) {
+        // Show the reset link directly in the toast for development
+        const linkElement = document.createElement('a');
+        linkElement.href = data.resetLink;
+        linkElement.textContent = 'Clique aqui para redefinir sua senha';
+        linkElement.className = 'text-blue-600 underline block mt-2';
+        linkElement.onclick = (e) => {
+          e.preventDefault();
+          window.location.href = data.resetLink;
+        };
+        
+        toast({
+          title: "Link de recuperação gerado!",
+          description: data.resetLink,
+          duration: 10000,
+        });
+        
+        // Also redirect directly to reset page
+        setTimeout(() => {
+          window.location.href = data.resetLink;
+        }, 1000);
+      } else {
+        toast({
+          title: "Atenção",
+          description: data.message || "Verifique se o email está correto",
+        });
+      }
       setShowForgotPassword(false);
     } catch (error) {
       toast({

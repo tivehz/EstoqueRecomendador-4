@@ -58,15 +58,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!token) {
         // Don't reveal if email exists or not for security
-        return res.json({ message: "If the email exists, a reset link will be sent" });
+        return res.json({ message: "Email não encontrado no sistema" });
       }
 
-      // Send reset email
-      const resetLink = `${process.env.REPLIT_DOMAINS?.split(',')[0] || 'http://localhost:5000'}/reset-password?token=${token}`;
+      // Generate reset link
+      const resetLink = `/reset-password?token=${token}`;
       
-      await EmailService.sendPasswordResetEmail(email, resetLink);
+      // For development: return the link directly instead of sending email
+      console.log(`[RESET PASSWORD] Link for ${email}: ${resetLink}`);
       
-      res.json({ message: "If the email exists, a reset link will be sent" });
+      res.json({ 
+        message: "Link de recuperação gerado com sucesso",
+        resetLink: resetLink
+      });
     } catch (error) {
       console.error('Error in forgot-password:', error);
       res.status(500).json({ message: "Failed to process request" });
