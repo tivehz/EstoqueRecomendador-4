@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Bell, User, LogOut } from "lucide-react";
+import { Bell, User, LogOut, Shield } from "lucide-react"; // Import Shield
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
@@ -32,7 +32,7 @@ export default function Layout({ children }: LayoutProps) {
                 <span className="text-white text-xl font-bold">TheStock</span>
               </div>
               <div className="hidden md:ml-10 md:flex md:space-x-8">
-                <Link 
+                <Link
                   href="/"
                   className={`px-3 py-2 text-sm font-medium transition-colors ${
                     isActive("/") ? "text-white" : "text-white/80 hover:text-white"
@@ -40,7 +40,7 @@ export default function Layout({ children }: LayoutProps) {
                 >
                   Início
                 </Link>
-                <Link 
+                <Link
                   href="/items"
                   className={`px-3 py-2 text-sm font-medium transition-colors ${
                     isActive("/items") ? "text-white" : "text-white/80 hover:text-white"
@@ -48,7 +48,7 @@ export default function Layout({ children }: LayoutProps) {
                 >
                   Itens
                 </Link>
-                <Link 
+                <Link
                   href="/recommendations"
                   className={`px-3 py-2 text-sm font-medium transition-colors ${
                     isActive("/recommendations") ? "text-white" : "text-white/80 hover:text-white"
@@ -56,7 +56,7 @@ export default function Layout({ children }: LayoutProps) {
                 >
                   Recomendações
                 </Link>
-                <Link 
+                <Link
                   href="/email-test"
                   className={`px-3 py-2 text-sm font-medium transition-colors ${
                     isActive("/email-test") ? "text-white" : "text-white/80 hover:text-white"
@@ -72,13 +72,24 @@ export default function Layout({ children }: LayoutProps) {
                 <button className="text-white/80 hover:text-white transition-colors">
                   <Bell size={20} />
                 </button>
-                <Link 
+                <Link
                   href="/profile"
                   className="text-white/80 hover:text-white transition-colors"
                   title="Meu Perfil"
                 >
                   <User size={20} />
                 </Link>
+                {user?.role === "gestor" && (
+                  <Link
+                    href="/license"
+                    className={`px-3 py-2 text-sm font-medium transition-colors ${
+                      isActive("/license") ? "text-white" : "text-white/80 hover:text-white"
+                    }`}
+                    title="Status da Licença"
+                  >
+                    <Shield size={20} />
+                  </Link>
+                )}
                 <Button
                   variant="ghost"
                   size="sm"

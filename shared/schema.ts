@@ -110,3 +110,14 @@ export const insertUserSchema = createInsertSchema(users).omit({
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+
+
+// License cache table
+export const licenseCache = pgTable("license_cache", {
+  id: serial("id").primaryKey(),
+  companyId: varchar("company_id", { length: 50 }).notNull(),
+  isValid: boolean("is_valid").notNull(),
+  maxUsers: integer("max_users").notNull(),
+  currentUsers: integer("current_users").notNull(),
+  checkedAt: timestamp("checked_at").defaultNow().notNull(),
+});

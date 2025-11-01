@@ -7,14 +7,58 @@ import PDFDocument from "pdfkit";
 import fs from "fs";
 import path from "path";
 import { EmailService } from "./emailService";
+import { LicenseService } from "./licenseService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Verificar licença a cada 24 horas
+  setInterval(async () => {
+    const license = await LicenseService.validateLicense();
+    await LicenseService.saveLicenseCache(license);
+    console.log('🔐 Licença validada:', license);
+  }, 24 * 60 * 60 * 1000);
+
+  // Validar licença na inicialização
+  const initialLicense = await LicenseService.validateLicense();
+  console.log('🔐 Status da licença:', initialLicense);
+
+  // Middleware para verificar licença em todas as rotas (exceto login)
+  app.use(async (req, res, next) => {
+    // Permitir rotas públicas
+    if (req.path.startsWith('/api/auth/login') || req.path.startsWith('/api/license')) {
+      return next();
+    }
+
+    // Verificar licença
+    const license = await LicenseService.validateLicense();
+    
+    if (!license.isValid) {
+      return res.status(403).json({ 
+        message: "Sistema bloqueado - Licença inválida",
+        details: license.message,
+        contact: "steven_martins@live.com"
+      });
+    }
+
+    next();
+  });
+
   // Initialize demo users on startup
   await storage.initializeDemoUsers();
 
   // Authentication routes
   app.post("/api/auth/login", async (req, res) => {
     try {
+      // Verificar licença antes de permitir login
+      const license = await LicenseService.validateLicense();
+      
+      if (!license.isValid) {
+        return res.status(403).json({ 
+          message: "Sistema bloqueado - Licença inválida",
+          details: license.message,
+          contact: "steven_martins@live.com"
+        });
+      }
+
       const { email, password } = req.body;
       
       if (!email || !password) {
@@ -701,6 +745,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(stats);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch statistics" });
+    }
+  });
+
+  // License management routes
+  app.get("/api/license/status", async (req, res) => {
+    try {
+      const license = await LicenseService.validateLicense();
+      res.json({
+        isValid: license.isValid,
+        expiresAt: license.expiresAt,
+        maxUsers: license.maxUsers,
+        currentUsers: license.currentUsers,
+        message: license.message,
+        remainingUsers: license.maxUsers - license.currentUsers
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Erro ao verificar licença" });
+    }
+  });
+
+  app.get("/api/license/validate", async (req, res) => {
+    try {
+      const license = await LicenseService.validateLicense();
+      await LicenseService.saveLicenseCache(license);
+      
+      res.json({
+        valid: license.isValid,
+        message: license.message
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Erro ao validar licença" });
     }
   });
 
