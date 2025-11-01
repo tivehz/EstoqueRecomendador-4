@@ -1,8 +1,45 @@
-import * as brevo from '@getbrevo/brevo';
+import { Resend } from 'resend';
 
-// Configure Brevo API
-const apiInstance = new brevo.TransactionalEmailsApi();
-apiInstance.setApiKey(brevo.TransactionalEmailsApiApiKeys.apiKey, process.env.BREVO_API_KEY || '');
+let connectionSettings: any;
+
+async function getCredentials() {
+  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+  const xReplitToken = process.env.REPL_IDENTITY 
+    ? 'repl ' + process.env.REPL_IDENTITY 
+    : process.env.WEB_REPL_RENEWAL 
+    ? 'depl ' + process.env.WEB_REPL_RENEWAL 
+    : null;
+
+  if (!xReplitToken) {
+    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
+  }
+
+  connectionSettings = await fetch(
+    'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=resend',
+    {
+      headers: {
+        'Accept': 'application/json',
+        'X_REPLIT_TOKEN': xReplitToken
+      }
+    }
+  ).then(res => res.json()).then(data => data.items?.[0]);
+
+  if (!connectionSettings || (!connectionSettings.settings.api_key)) {
+    throw new Error('Resend not connected');
+  }
+  return {
+    apiKey: connectionSettings.settings.api_key, 
+    fromEmail: connectionSettings.settings.from_email
+  };
+}
+
+async function getResendClient() {
+  const { apiKey, fromEmail } = await getCredentials();
+  return {
+    client: new Resend(apiKey),
+    fromEmail: fromEmail || 'noreply@yourdomain.com'
+  };
+}
 
 interface EmailRecipient {
   email: string;
@@ -18,45 +55,26 @@ interface EmailData {
 }
 
 export class EmailService {
-  private static defaultFrom: EmailRecipient = {
-    email: 'noreply@brevo.com',
-    name: 'ITF Chemical - Sistema de Estoque'
-  };
-
   static async sendEmail(data: EmailData): Promise<boolean> {
     try {
-      if (!process.env.BREVO_API_KEY) {
-        console.error('BREVO_API_KEY não configurado');
-        return false;
-      }
+      const { client, fromEmail } = await getResendClient();
 
       console.log('Preparando email para:', data.to.map(r => r.email).join(', '));
 
-      const sendSmtpEmail = new brevo.SendSmtpEmail();
-      sendSmtpEmail.to = data.to;
-      sendSmtpEmail.subject = data.subject;
-      sendSmtpEmail.htmlContent = data.htmlContent;
-      sendSmtpEmail.textContent = data.textContent || data.htmlContent.replace(/<[^>]*>/g, '');
-      sendSmtpEmail.sender = data.from || this.defaultFrom;
-
-      console.log('Dados do email:', {
-        to: sendSmtpEmail.to,
-        subject: sendSmtpEmail.subject,
-        sender: sendSmtpEmail.sender
+      const result = await client.emails.send({
+        from: data.from?.email || fromEmail,
+        to: data.to.map(r => r.email),
+        subject: data.subject,
+        html: data.htmlContent,
+        text: data.textContent
       });
 
-      const result = await apiInstance.sendTransacEmail(sendSmtpEmail);
-      console.log('Email enviado com sucesso:', {
-        messageId: result.body?.messageId,
-        statusCode: result.response?.statusCode
-      });
+      console.log('Email enviado com sucesso:', result);
       return true;
     } catch (error: any) {
       console.error('Erro detalhado ao enviar email:', {
         message: error.message,
-        status: error.status,
-        body: error.body,
-        response: error.response?.text
+        details: error
       });
       return false;
     }
@@ -86,7 +104,7 @@ export class EmailService {
       </head>
       <body>
         <div class="header">
-          <h1>ITF Chemical - Nova Recomendação de Estoque</h1>
+          <h1>Sistema de Estoque - Nova Recomendação</h1>
         </div>
         <div class="content">
           <h2>Nova Recomendação Aguardando Aprovação</h2>
@@ -104,8 +122,8 @@ export class EmailService {
           <p>Por favor, revise a recomendação o mais breve possível para garantir a continuidade das operações.</p>
         </div>
         <div class="footer">
-          <p>ITF Chemical - Talfarmaco Group</p>
           <p>Sistema de Recomendações de Estoque</p>
+          <p>Criado e Desenvolvido por Steven Robert</p>
         </div>
       </body>
       </html>
@@ -145,7 +163,7 @@ export class EmailService {
       </head>
       <body>
         <div class="header">
-          <h1>ITF Chemical - Recomendação Aprovada para Compra</h1>
+          <h1>Sistema de Estoque - Recomendação Aprovada</h1>
         </div>
         <div class="content">
           <h2>Nova Solicitação de Compra</h2>
@@ -171,8 +189,8 @@ export class EmailService {
           </ul>
         </div>
         <div class="footer">
-          <p>ITF Chemical - Talfarmaco Group</p>
           <p>Sistema de Recomendações de Estoque</p>
+          <p>Criado e Desenvolvido por Steven Robert</p>
         </div>
       </body>
       </html>
