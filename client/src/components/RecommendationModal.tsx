@@ -239,15 +239,14 @@ export default function RecommendationModal({ recommendationId, onClose }: Recom
                              recItem.item.criticality === "media" ? "Média" : "Baixa"} • {" "}
                             {recItem.item.status === "em_uso" ? "Em uso" : recItem.item.status}
                           </p>
+                          <p className="text-sm text-gray-600">
+                            Qtd. Min: {recItem.item.minQuantity} • Qtd. Max: {recItem.item.maxQuantity} {recItem.item.unitOfMeasure}
+                          </p>
                           {recItem.item.erpCode && (
                             <p className="text-sm text-green-600 font-medium">
                               Código ERP: {recItem.item.erpCode}
                             </p>
                           )}
-                        </div>
-                        <div className="text-right">
-                          <p className="text-sm text-gray-600">Quantidade sugerida</p>
-                          <p className="font-medium text-gray-900">{recItem.suggestedQuantity} {recItem.item.unitOfMeasure}</p>
                         </div>
                       </div>
                     </CardContent>

@@ -52,7 +52,6 @@ export const recommendationItems = pgTable("recommendation_items", {
   id: serial("id").primaryKey(),
   recommendationId: integer("recommendation_id").references(() => recommendations.id),
   itemId: integer("item_id").references(() => items.id),
-  suggestedQuantity: integer("suggested_quantity").notNull(),
 });
 
 // Relations

@@ -396,8 +396,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       y += 35;
 
       // Items table with ITF styling and better description display
-      const itemHeaders = ['ITEM', 'Nº ESTOQUE', 'DESCRIÇÃO DO MATERIAL', 'REFERÊNCIA', 'FABRICANTE', 'QUANT', 'QTD MIN', 'QTD MAX', 'OBS'];
-      const itemWidths = [30, 70, 200, 80, 80, 40, 50, 50, 60]; // Optimized widths for better alignment
+      const itemHeaders = ['ITEM', 'Nº ESTOQUE', 'DESCRIÇÃO DO MATERIAL', 'REFERÊNCIA', 'FABRICANTE', 'QTD MIN', 'QTD MAX', 'OBS'];
+      const itemWidths = [30, 70, 220, 90, 90, 60, 60, 70]; // Optimized widths for better alignment
       x = 30;
 
       // Table header with ITF orange styling
@@ -439,7 +439,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           recItem.item.description || 'Sem descrição', // Full description
           recItem.item.commercialReference || 'N/A',
           recItem.item.materialType || 'Equipamento',
-          recItem.suggestedQuantity.toString(),
           recItem.item.minQuantity?.toString() || '1',
           recItem.item.maxQuantity?.toString() || '2',
           recItem.item.criticality || 'Média'
@@ -452,7 +451,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Set color based on content
           if (i === 1 && recItem.item.erpCode) {
             doc.fillColor('#10B981').fontSize(8).font('Helvetica-Bold');
-          } else if (i === 8) { // Criticality column
+          } else if (i === 7) { // Criticality column
             const criticalityColors: { [key: string]: string } = {
               'baixa': '#10B981',
               'media': itfOrange,

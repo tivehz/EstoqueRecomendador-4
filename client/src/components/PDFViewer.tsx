@@ -147,7 +147,6 @@ export default function PDFViewer({ recommendationId, onClose }: PDFViewerProps)
                 <th className="border border-gray-300 p-2">DESCRIÇÃO DO MATERIAL</th>
                 <th className="border border-gray-300 p-2">REFERÊNCIA</th>
                 <th className="border border-gray-300 p-2">FABRICANTE</th>
-                <th className="border border-gray-300 p-2">QUANT</th>
                 <th className="border border-gray-300 p-2">QTD MIN</th>
                 <th className="border border-gray-300 p-2">QTD MAX</th>
                 <th className="border border-gray-300 p-2">OBS</th>
@@ -161,7 +160,6 @@ export default function PDFViewer({ recommendationId, onClose }: PDFViewerProps)
                   <td className="border border-gray-300 p-2">{recItem.item.description}</td>
                   <td className="border border-gray-300 p-2">{recItem.item.commercialReference || 'N/A'}</td>
                   <td className="border border-gray-300 p-2">{recItem.item.materialType}</td>
-                  <td className="border border-gray-300 p-2">{recItem.suggestedQuantity}</td>
                   <td className="border border-gray-300 p-2">{recItem.item.minQuantity}</td>
                   <td className="border border-gray-300 p-2">{recItem.item.maxQuantity}</td>
                   <td className="border border-gray-300 p-2">{recItem.item.criticality || 'Média'}</td>

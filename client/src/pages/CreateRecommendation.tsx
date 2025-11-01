@@ -19,7 +19,6 @@ import type { InsertRecommendation, Item } from "@shared/schema";
 
 interface SelectedItem {
   item: Item;
-  suggestedQuantity: number;
 }
 
 export default function CreateRecommendation() {
@@ -58,9 +57,8 @@ export default function CreateRecommendation() {
 
   const createRecommendationMutation = useMutation({
     mutationFn: async (data: InsertRecommendation) => {
-      const recommendationItems = selectedItems.map(({ item, suggestedQuantity }) => ({
+      const recommendationItems = selectedItems.map(({ item }) => ({
         itemId: item.id,
-        suggestedQuantity,
       }));
 
       return apiRequest("POST", "/api/recommendations", {
@@ -100,19 +98,13 @@ export default function CreateRecommendation() {
 
   const addItem = (item: Item) => {
     if (!selectedItems.find(si => si.item.id === item.id)) {
-      setSelectedItems([...selectedItems, { item, suggestedQuantity: item.minQuantity }]);
+      setSelectedItems([...selectedItems, { item }]);
     }
     setShowItemSelection(false);
   };
 
   const removeItem = (itemId: number) => {
     setSelectedItems(selectedItems.filter(si => si.item.id !== itemId));
-  };
-
-  const updateQuantity = (itemId: number, quantity: number) => {
-    setSelectedItems(selectedItems.map(si => 
-      si.item.id === itemId ? { ...si, suggestedQuantity: quantity } : si
-    ));
   };
 
   const availableItems = items.filter(item => {
@@ -424,7 +416,7 @@ export default function CreateRecommendation() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {selectedItems.map(({ item, suggestedQuantity }) => (
+                  {selectedItems.map(({ item }) => (
                     <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="flex items-center space-x-3 flex-1">
                         <Package className="h-4 w-4 text-gray-500" />
@@ -434,19 +426,6 @@ export default function CreateRecommendation() {
                             {item.code} • {item.unitOfMeasure} • 
                             Min: {item.minQuantity} | Max: {item.maxQuantity}
                           </p>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Label htmlFor={`quantity-${item.id}`} className="text-sm">
-                            Qtd:
-                          </Label>
-                          <Input
-                            id={`quantity-${item.id}`}
-                            type="number"
-                            value={suggestedQuantity}
-                            onChange={(e) => updateQuantity(item.id, parseInt(e.target.value) || 0)}
-                            className="w-20"
-                            min="1"
-                          />
                         </div>
                         <Button
                           type="button"

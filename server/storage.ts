@@ -276,7 +276,6 @@ export class DatabaseStorage implements IStorage {
     const recommendationItemsData = items.map(item => ({
       recommendationId: recommendation.id,
       itemId: item.itemId!,
-      suggestedQuantity: item.suggestedQuantity,
     }));
 
     await db
