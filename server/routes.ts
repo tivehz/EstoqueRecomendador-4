@@ -705,6 +705,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Protheus integration routes
+  app.get("/api/protheus/status", async (req, res) => {
+    try {
+      const { protheusService } = await import("./protheusService");
+      const isConnected = await protheusService.checkConnection();
+      
+      res.json({ 
+        connected: isConnected,
+        configured: !!process.env.PROTHEUS_API_URL
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        connected: false,
+        configured: !!process.env.PROTHEUS_API_URL,
+        error: "Erro ao verificar conexão"
+      });
+    }
+  });
+
+  app.get("/api/protheus/products/:code", async (req, res) => {
+    try {
+      const { protheusService } = await import("./protheusService");
+      const product = await protheusService.syncItemWithProtheus(req.params.code);
+      
+      if (product) {
+        res.json(product);
+      } else {
+        res.status(404).json({ message: "Produto não encontrado no Protheus" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Erro ao buscar produto no Protheus" });
+    }
+  });
+
+  app.get("/api/protheus/stock/:code", async (req, res) => {
+    try {
+      const { protheusService } = await import("./protheusService");
+      const stock = await protheusService.getStock(req.params.code);
+      res.json(stock);
+    } catch (error) {
+      res.status(500).json({ message: "Erro ao buscar saldo no Protheus" });
+    }
+  });
+
+  app.post("/api/protheus/purchase-request", async (req, res) => {
+    try {
+      const { items } = req.body;
+      const { protheusService } = await import("./protheusService");
+      
+      const requestNumber = await protheusService.createPurchaseRequest(items);
+      
+      if (requestNumber) {
+        res.json({ 
+          success: true, 
+          requestNumber,
+          message: `Solicitação ${requestNumber} criada no Protheus` 
+        });
+      } else {
+        res.status(500).json({ message: "Erro ao criar solicitação no Protheus" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Erro ao criar solicitação no Protheus" });
+    }
+  });
+
   // File upload functionality has been removed for better performance
 
   const httpServer = createServer(app);
