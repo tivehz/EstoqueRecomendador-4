@@ -6,10 +6,12 @@ import { z } from "zod";
 // Users table for authentication
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  username: varchar("username", { length: 50 }).notNull().unique(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
   password: varchar("password", { length: 255 }).notNull(),
   name: varchar("name", { length: 100 }).notNull(),
   role: varchar("role", { length: 20 }).notNull().default("solicitante"), // "solicitante" or "gestor"
+  resetToken: varchar("reset_token", { length: 255 }),
+  resetTokenExpiry: timestamp("reset_token_expiry"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

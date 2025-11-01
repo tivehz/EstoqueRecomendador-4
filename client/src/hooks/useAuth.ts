@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 
 interface User {
   id: number;
-  username: string;
+  email: string;
   name: string;
   role: string;
 }

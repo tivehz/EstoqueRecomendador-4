@@ -5,10 +5,12 @@ import { eq, desc, sql, or, and, ilike } from "drizzle-orm";
 export interface IStorage {
   // Users
   getUser(id: number): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   initializeDemoUsers(): Promise<void>;
-  authenticateUser(username: string, password: string): Promise<User | null>;
+  authenticateUser(email: string, password: string): Promise<User | null>;
+  createPasswordResetToken(email: string): Promise<string | null>;
+  resetPassword(token: string, newPassword: string): Promise<boolean>;
   
   // Items
   getItems(page?: number, limit?: number, search?: string, status?: string, materialType?: string): Promise<{ items: Item[]; total: number; page: number; totalPages: number }>;
@@ -41,8 +43,8 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
     return user;
   }
 
@@ -59,29 +61,68 @@ export class DatabaseStorage implements IStorage {
     const existingUsers = await db.select().from(users);
     if (existingUsers.length > 0) return;
 
-    // Create demo users
+    // Create demo user
     await db.insert(users).values([
       {
-        username: "solicitante",
+        email: "steven_martins@live.com",
         password: "senha123", // In production, this should be hashed
-        name: "Usuário Solicitante",
+        name: "Steven Martins",
         role: "solicitante"
-      },
-      {
-        username: "gestor",
-        password: "senha123", // In production, this should be hashed
-        name: "Usuário Gestor",
-        role: "gestor"
       }
     ]);
   }
 
-  async authenticateUser(username: string, password: string): Promise<User | null> {
-    const user = await this.getUserByUsername(username);
+  async authenticateUser(email: string, password: string): Promise<User | null> {
+    const user = await this.getUserByEmail(email);
     if (user && user.password === password) {
       return user;
     }
     return null;
+  }
+
+  async createPasswordResetToken(email: string): Promise<string | null> {
+    const user = await this.getUserByEmail(email);
+    if (!user) return null;
+
+    // Generate a random token
+    const token = Math.random().toString(36).substring(2) + Date.now().toString(36);
+    const expiry = new Date(Date.now() + 3600000); // 1 hour from now
+
+    await db
+      .update(users)
+      .set({
+        resetToken: token,
+        resetTokenExpiry: expiry
+      })
+      .where(eq(users.email, email));
+
+    return token;
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<boolean> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.resetToken, token));
+
+    if (!user || !user.resetTokenExpiry) return false;
+
+    // Check if token has expired
+    if (new Date() > user.resetTokenExpiry) {
+      return false;
+    }
+
+    // Update password and clear reset token
+    await db
+      .update(users)
+      .set({
+        password: newPassword, // In production, hash this
+        resetToken: null,
+        resetTokenExpiry: null
+      })
+      .where(eq(users.id, user.id));
+
+    return true;
   }
 
   async getItems(

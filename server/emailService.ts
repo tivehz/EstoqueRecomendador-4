@@ -204,4 +204,57 @@ export class EmailService {
       htmlContent
     });
   }
+
+  static async sendPasswordResetEmail(email: string, resetLink: string): Promise<boolean> {
+    const htmlContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          body { font-family: Arial, sans-serif; color: #333; }
+          .header { background-color: #F47B21; color: white; padding: 20px; text-align: center; }
+          .content { padding: 20px; }
+          .button { 
+            background-color: #F47B21; 
+            color: white; 
+            padding: 12px 24px; 
+            text-decoration: none; 
+            border-radius: 4px; 
+            display: inline-block; 
+            margin: 10px 0;
+          }
+          .footer { background-color: #f8f9fa; padding: 15px; text-align: center; font-size: 12px; color: #666; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>Redefinir Senha</h1>
+        </div>
+        <div class="content">
+          <h2>Solicitação de Redefinição de Senha</h2>
+          <p>Você solicitou a redefinição de senha para sua conta.</p>
+          
+          <p>Clique no botão abaixo para criar uma nova senha:</p>
+          <a href="${resetLink}" class="button">
+            Redefinir Senha
+          </a>
+          
+          <p>Este link expira em 1 hora.</p>
+          <p>Se você não solicitou essa redefinição, ignore este email.</p>
+        </div>
+        <div class="footer">
+          <p>Sistema de Recomendações de Estoque</p>
+          <p>Criado e Desenvolvido por Steven Robert</p>
+        </div>
+      </body>
+      </html>
+    `;
+
+    return this.sendEmail({
+      to: [{ email }],
+      subject: 'Redefinir Senha - Sistema de Estoque',
+      htmlContent
+    });
+  }
 }

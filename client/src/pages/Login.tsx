@@ -11,9 +11,10 @@ interface LoginProps {
 }
 
 export default function Login({ onLogin }: LoginProps) {
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
   const { toast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -26,7 +27,7 @@ export default function Login({ onLogin }: LoginProps) {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ email, password }),
       });
 
       const data = await response.json();
@@ -55,9 +56,43 @@ export default function Login({ onLogin }: LoginProps) {
     }
   };
 
-  const handleDemoLogin = (role: "solicitante" | "gestor") => {
-    setUsername(role);
-    setPassword("senha123");
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      toast({
+        title: "Email necessário",
+        description: "Por favor, digite seu email",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+      
+      toast({
+        title: "Email enviado",
+        description: "Se o email existir, você receberá um link para redefinir sua senha",
+      });
+      setShowForgotPassword(false);
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Não foi possível processar a solicitação",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -79,64 +114,95 @@ export default function Login({ onLogin }: LoginProps) {
 
           <Card>
             <CardContent className="p-6">
-              <div className="flex space-x-2 mb-6">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => handleDemoLogin("solicitante")}
-                >
-                  Login Solicitante
-                </Button>
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => handleDemoLogin("gestor")}
-                >
-                  Login Gestor
-                </Button>
-              </div>
+              {!showForgotPassword ? (
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Email Corporativo
+                    </label>
+                    <Input
+                      type="email"
+                      placeholder="seu.email@empresa.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      data-testid="input-email"
+                      required
+                    />
+                  </div>
 
-              <form onSubmit={handleLogin} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Senha
+                    </label>
+                    <Input
+                      type="password"
+                      placeholder="••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      data-testid="input-password"
+                      required
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+                    className="w-full bg-blue-600 hover:bg-blue-700"
+                    disabled={isLoading}
+                    data-testid="button-login"
+                  >
+                    {isLoading ? "Entrando..." : "Entrar"}
+                  </Button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowForgotPassword(true)}
+                    className="w-full text-sm text-blue-600 hover:underline"
+                    data-testid="link-forgot-password"
+                  >
+                    Esqueci minha senha
+                  </button>
+                </form>
+              ) : (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Nome de Usuário
-                  </label>
-                  <Input
-                    type="text"
-                    placeholder="nomeusuario"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    required
-                  />
-                </div>
+                  <h3 className="text-lg font-medium text-gray-900 mb-4">Recuperar Senha</h3>
+                  <form onSubmit={handleForgotPassword} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Email
+                      </label>
+                      <Input
+                        type="email"
+                        placeholder="seu.email@empresa.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                      />
+                    </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Senha
-                  </label>
-                  <Input
-                    type="password"
-                    placeholder="••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                </div>
+                    <Button
+                      type="submit"
+                      className="w-full bg-blue-600 hover:bg-blue-700"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? "Enviando..." : "Enviar Link de Recuperação"}
+                    </Button>
 
-                <Button
-                  type="submit"
-                  className="w-full bg-blue-600 hover:bg-blue-700"
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Entrando..." : "Entrar"}
-                </Button>
-              </form>
+                    <button
+                      type="button"
+                      onClick={() => setShowForgotPassword(false)}
+                      className="w-full text-sm text-gray-600 hover:underline"
+                    >
+                      Voltar ao login
+                    </button>
+                  </form>
+                </div>
+              )}
 
               <div className="mt-6 text-sm text-gray-600">
-                <p className="font-medium mb-2">Credenciais de acesso:</p>
+                <p className="font-medium mb-2">Conta de teste:</p>
                 <div className="space-y-1 text-xs">
-                  <p><strong>Solicitante:</strong> solicitante / senha123</p>
-                  <p><strong>Gestor:</strong> gestor / senha123</p>
+                  <p><strong>Email:</strong> steven_martins@live.com</p>
+                  <p><strong>Senha:</strong> senha123</p>
                 </div>
               </div>
             </CardContent>

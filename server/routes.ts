@@ -15,13 +15,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
   app.post("/api/auth/login", async (req, res) => {
     try {
-      const { username, password } = req.body;
+      const { email, password } = req.body;
       
-      if (!username || !password) {
-        return res.status(400).json({ message: "Username and password are required" });
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
       }
 
-      const user = await storage.authenticateUser(username, password);
+      const user = await storage.authenticateUser(email, password);
       
       if (!user) {
         return res.status(401).json({ message: "Invalid credentials" });
@@ -31,7 +31,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         user: {
           id: user.id,
-          username: user.username,
+          email: user.email,
           name: user.name,
           role: user.role
         },
@@ -44,6 +44,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/auth/logout", (req, res) => {
     res.json({ message: "Logged out successfully" });
+  });
+
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const token = await storage.createPasswordResetToken(email);
+      
+      if (!token) {
+        // Don't reveal if email exists or not for security
+        return res.json({ message: "If the email exists, a reset link will be sent" });
+      }
+
+      // Send reset email
+      const resetLink = `${process.env.REPLIT_DOMAINS?.split(',')[0] || 'http://localhost:5000'}/reset-password?token=${token}`;
+      
+      await EmailService.sendPasswordResetEmail(email, resetLink);
+      
+      res.json({ message: "If the email exists, a reset link will be sent" });
+    } catch (error) {
+      console.error('Error in forgot-password:', error);
+      res.status(500).json({ message: "Failed to process request" });
+    }
+  });
+
+  app.post("/api/auth/reset-password", async (req, res) => {
+    try {
+      const { token, password } = req.body;
+      
+      if (!token || !password) {
+        return res.status(400).json({ message: "Token and password are required" });
+      }
+
+      const success = await storage.resetPassword(token, password);
+      
+      if (!success) {
+        return res.status(400).json({ message: "Invalid or expired reset token" });
+      }
+
+      res.json({ message: "Password reset successfully" });
+    } catch (error) {
+      console.error('Error in reset-password:', error);
+      res.status(500).json({ message: "Failed to reset password" });
+    }
   });
 
   app.get("/api/auth/user", (req, res) => {
