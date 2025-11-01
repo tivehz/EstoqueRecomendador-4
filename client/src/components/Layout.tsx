@@ -102,8 +102,8 @@ export default function Layout({ children }: LayoutProps) {
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 py-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-center text-sm text-gray-600">
-            Criado por Steven Robert
+          <p className="text-center text-sm text-gray-600 select-none pointer-events-none">
+            Criado e Desenvolvido por Steven Robert
           </p>
         </div>
       </footer>
